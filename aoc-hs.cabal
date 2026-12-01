@@ -23,10 +23,10 @@ name:               aoc-hs
 version:            0.1.0.0
 
 -- A short (one-line) description of the package.
--- synopsis:
+synopsis: Advent of Code solutions in Haskell
 
 -- A longer description of the package.
--- description:
+description: Haskell implementations and tests for Advent of Code puzzles.
 
 -- The license under which the package is released.
 license:            MIT
@@ -53,6 +53,24 @@ extra-doc-files:    CHANGELOG.md
 common warnings
     ghc-options: -Wall
 
+library
+    -- Import common warning flags.
+    import:           warnings
+
+    hs-source-dirs:   src
+
+    -- Modules included in this library.
+    exposed-modules:
+        Helpers.Runner
+        Y2026.Day01
+
+    -- LANGUAGE extensions used by modules in this package.
+    -- other-extensions:
+
+    -- Other library packages from which modules are imported.
+    build-depends:    base ^>=4.21
+    default-language: Haskell2010
+
 executable aoc-hs
     -- Import common warning flags.
     import:           warnings
@@ -61,16 +79,25 @@ executable aoc-hs
     main-is:          Main.hs
 
     -- Modules included in this executable, other than Main.
-    other-modules:    Helpers.Runner, Y2026.Day01
-
-    -- LANGUAGE extensions used by modules in this package.
-    -- other-extensions:
+    -- other-modules:
 
     -- Other library packages from which modules are imported.
-    build-depends:    base ^>=4.20.2.0
+    build-depends:    base ^>=4.21
+                    , aoc-hs
 
     -- Directories containing source files.
     hs-source-dirs:   src
 
     -- Base language which the package is written in.
     default-language: Haskell2010
+
+test-suite tests
+    type: exitcode-stdio-1.0
+    main-is: Tests.hs
+    other-modules: Y2026.TestDay01
+    build-depends: base ^>=4.21
+                 , HUnit ^>=1.6
+                 , aoc-hs
+    hs-source-dirs: tests
+    default-language: Haskell2010
+    default-extensions: MultilineStrings
