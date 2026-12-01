@@ -15,5 +15,4 @@ main :: IO ()
 main = do
   (day, part) <- parseArgs <$> getArgs
   inputData <- readInput inputDir day
-  let result = Y2026.run day part inputData
-  print result
+  print (Y2026.run day part inputData)
