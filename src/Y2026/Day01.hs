@@ -5,7 +5,7 @@ import Helpers.Runner
 import Data.Ord
 
 runner :: DayRunner
-runner = DayRunner
+runner = baseDayRunner
   { inputFileName = "day01.txt"
   , part1 = productTop3 . parse
   , part2 = productBottom3 . parse
