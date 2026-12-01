@@ -1,4 +1,4 @@
-module Y2026.Day01 (Day1(..), DayRunner(runPart1, runPart2)) where
+module Y2026.Day01 (Day1(..)) where
 
 import Data.List (sort, sortBy)
 import Helpers.Runner

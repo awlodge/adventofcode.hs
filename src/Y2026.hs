@@ -10,4 +10,4 @@ dayFromInteger 1 = Day1
 dayFromInteger _ = error "Invalid day"
 
 run :: Day -> Part -> Runner
-run Day1 = Helpers.Runner.run Y2026.Day01.Day1Runner
+run Day1 = Helpers.Runner.run Day1Runner
