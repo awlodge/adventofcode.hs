@@ -8,7 +8,7 @@ tests = TestList [
     TestLabel "Day 1 Part 1" testPart1,
     TestLabel "Day 1 Part 2" testPart2]
 
-input =
+testInput =
     """
     57
     57
@@ -34,7 +34,7 @@ input =
     """
 
 testPart1 :: Test
-testPart1 = TestCase (assertEqual "runPart1" 186276 (Y2026.run Y2026.Day1 Helpers.Runner.Part1 input))
+testPart1 = TestCase (assertEqual "runPart1" 186276 (Y2026.run Y2026.Day1 Helpers.Runner.Part1 testInput))
 
 testPart2 :: Test
-testPart2 = TestCase (assertEqual "runPart2" 193050 (Y2026.run Y2026.Day1 Helpers.Runner.Part2 input))
+testPart2 = TestCase (assertEqual "runPart2" 193050 (Y2026.run Y2026.Day1 Helpers.Runner.Part2 testInput))

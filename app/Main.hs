@@ -8,12 +8,12 @@ parseArgs :: [String] -> (Day, Part)
 parseArgs [dayStr, partStr] = (dayFromInteger (read dayStr), partFromInteger (read partStr))
 parseArgs _ = error "Usage: aoc-hs <day> <part>"
 
-input :: Day -> IO String
-input Day1 = readFile "input/day01.txt"
+inputDir :: FilePath
+inputDir = "input"
 
 main :: IO ()
 main = do
   (day, part) <- parseArgs <$> getArgs
-  inputData <- input day
+  inputData <- input inputDir day
   let result = Y2026.run day part inputData
   print result
