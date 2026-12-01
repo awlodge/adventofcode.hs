@@ -7,10 +7,33 @@ tests = TestList [
     TestLabel "Day 1 Part 1" testPart1,
     TestLabel "Day 1 Part 2" testPart2]
 
-input = ""
+input =
+    """
+    57
+    57
+    55
+    57
+    76
+    78
+    57
+    45
+    43
+    78
+    43
+    76
+    43
+    78
+    57
+    45
+    57
+    76
+    43
+    43
+    76
+    """
 
 testPart1 :: Test
-testPart1 = TestCase (assertEqual "runPart1" 42 (runPart1 input))
+testPart1 = TestCase (assertEqual "runPart1" 186276 (runPart1 input))
 
 testPart2 :: Test
-testPart2 = TestCase (assertEqual "runPart1" 84 (runPart2 input))
+testPart2 = TestCase (assertEqual "runPart1" 193050 (runPart2 input))
