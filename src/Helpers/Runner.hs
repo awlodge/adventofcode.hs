@@ -1,17 +1,20 @@
-module Helpers.Runner (Runner, DayRunner(runPart1, runPart2, run), Part(..), partFromInteger) where
+module Helpers.Runner (Runner, DayRunner(..), run, Part(..), partFromInteger) where
 
 type Runner = String -> Integer
 
-data Part = Part1 | Part2
+data Part = Part1 | Part2 deriving (Eq, Show, Enum)
 
 partFromInteger :: Integer -> Part
 partFromInteger 1 = Part1
 partFromInteger 2 = Part2
 partFromInteger _ = error "Invalid part"
 
-class DayRunner w where
-  runPart1 :: w -> Runner
-  runPart2 :: w -> Runner
-  run :: w -> Part -> Runner
-  run w Part1 = runPart1 w
-  run w Part2 = runPart2 w
+data DayRunner = DayRunner
+  { inputFileName :: String
+  , part1      :: Runner
+  , part2      :: Runner
+  }
+
+run :: DayRunner -> Part -> Runner
+run dr Part1 = part1 dr
+run dr Part2 = part2 dr

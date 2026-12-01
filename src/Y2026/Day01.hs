@@ -1,14 +1,21 @@
-module Y2026.Day01 (Day1(..)) where
+module Y2026.Day01 (runner) where
 
 import Data.List (sort, sortBy)
 import Helpers.Runner
 import Data.Ord
 
-data Day1 = Day1Runner
+runner :: DayRunner
+runner = DayRunner
+  { inputFileName = "day01.txt"
+  , part1 = productTop3 . parse
+  , part2 = productBottom3 . parse
+  }
 
-instance DayRunner Day1 where
-  runPart1 _ input = toInteger (product (map snd (top 3 (counters (parse input)))))
-  runPart2 _ input = toInteger (product (map snd (bottom 3 (counters (parse input)))))
+productTop3 :: [Integer] -> Integer
+productTop3 xs = product (map snd (top 3 (counters xs)))
+
+productBottom3 :: [Integer] -> Integer
+productBottom3 xs = product (map snd (bottom 3 (counters xs)))
 
 parse :: String -> [Integer]
 parse input = map read (lines input)
