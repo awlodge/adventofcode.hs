@@ -14,6 +14,6 @@ inputDir = "input"
 main :: IO ()
 main = do
   (day, part) <- parseArgs <$> getArgs
-  inputData <- input inputDir day
+  inputData <- readInput inputDir day
   let result = Y2026.run day part inputData
   print result

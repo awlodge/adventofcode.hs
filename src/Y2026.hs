@@ -1,4 +1,4 @@
-module Y2026(Day(..), dayFromInteger, Y2026.run, Y2026.input) where
+module Y2026(Day(..), dayFromInteger, Y2026.run, Y2026.readInput) where
 
 import Helpers.Runner
 import Y2026.Day01
@@ -18,5 +18,5 @@ run day = Helpers.Runner.run (Y2026.runner day)
 inputFilePath :: FilePath -> Day -> FilePath
 inputFilePath baseDir day = baseDir ++ "/2026/" ++ inputFileName (Y2026.runner day)
 
-input :: FilePath -> Day -> IO String
-input baseDir day = readFile $ inputFilePath baseDir day
+readInput :: FilePath -> Day -> IO String
+readInput baseDir day = readFile $ inputFilePath baseDir day
