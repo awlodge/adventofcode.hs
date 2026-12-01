@@ -1,14 +1,14 @@
-module Y2026.Day01 (runPart1, runPart2) where
+module Y2026.Day01 (Day1(..), DayRunner(runPart1, runPart2)) where
 
 import Data.List (sort, sortBy)
 import Helpers.Runner
 import Data.Ord
 
-runPart1 :: Runner
-runPart1 input = toInteger (product (map snd (top 3 (counters (parse input)))))
+data Day1 = Day1Runner
 
-runPart2 :: Runner
-runPart2 input = toInteger (product (map snd (bottom 3 (counters (parse input)))))
+instance DayRunner Day1 where
+  runPart1 _ input = toInteger (product (map snd (top 3 (counters (parse input)))))
+  runPart2 _ input = toInteger (product (map snd (bottom 3 (counters (parse input)))))
 
 parse :: String -> [Integer]
 parse input = map read (lines input)
