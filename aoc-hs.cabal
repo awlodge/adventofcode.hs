@@ -97,7 +97,9 @@ executable aoc-hs
 test-suite tests
     type: exitcode-stdio-1.0
     main-is: Tests.hs
-    other-modules: Y2026.TestDay01
+    other-modules:
+        Y2026.TestRunner
+        Y2026.TestDay01
     build-depends: base ^>=4.21
                  , HUnit ^>=1.6
                  , aoc-hs
