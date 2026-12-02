@@ -2,7 +2,8 @@ module Y2026.TestDay01 (tests) where
 
 import Y2026.TestRunner
 
-day = dayFromInteger 1
+day :: Day
+day = dayFromInt 1
 
 tests :: TestTree
 tests =
@@ -12,6 +13,7 @@ tests =
       testRunner day Part2 testInput 193050
     ]
 
+testInput :: String
 testInput =
   """
   57

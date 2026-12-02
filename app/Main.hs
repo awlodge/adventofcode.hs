@@ -1,11 +1,11 @@
 module Main (main) where
 
-import Helpers.Runner
-import System.Environment
-import Y2026
+import Helpers.Runner (Part, partFromInt)
+import System.Environment (getArgs)
+import Y2026 (Day, dayFromInt, readInput, run)
 
 parseArgs :: [String] -> (Day, Part)
-parseArgs [dayStr, partStr] = (dayFromInteger (read dayStr), partFromInteger (read partStr))
+parseArgs [dayStr, partStr] = (dayFromInt (read dayStr), partFromInt (read partStr))
 parseArgs _ = error "Usage: aoc-hs <day> <part>"
 
 inputDir :: FilePath

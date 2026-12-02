@@ -1,17 +1,17 @@
 module Y2026.Day01 (runner) where
 
-import Data.List (sort, sortBy)
-import Data.Ord
-import Helpers.Runner
+import Data.List (sort, sortOn)
+import Data.Ord (Down (Down))
+import Helpers.Runner (DayRunner, Run (..), mkRunner)
 
 runner :: DayRunner
 runner = mkRunner @Inventory
 
+newtype Inventory = Inventory [Integer] deriving (Show, Eq)
+
 instance Run Inventory where
   rPart1 = productTop3
   rPart2 = productBottom3
-
-newtype Inventory = Inventory [Integer] deriving (Show, Eq)
 
 instance Read Inventory where
   readsPrec _ s = [(parse s, "")]
@@ -33,7 +33,7 @@ counters (x : xs) =
    in (count, x) : counters rest
 
 top :: (Ord a) => Int -> [a] -> [a]
-top n xs = take n (sortBy (comparing Data.Ord.Down) xs)
+top n xs = take n (sortOn Down xs)
 
 bottom :: (Ord a) => Int -> [a] -> [a]
 bottom n xs = take n (sort xs)

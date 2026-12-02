@@ -1,9 +1,9 @@
-module Y2026.TestRunner (testRunner, dayFromInteger, Part (..), TestTree, dayTestGroup) where
+module Y2026.TestRunner (testRunner, Day, dayFromInt, Part (..), TestTree, dayTestGroup) where
 
-import Helpers.Runner
-import Test.Tasty
-import Test.Tasty.HUnit
-import Y2026
+import Helpers.Runner (Part (..))
+import Test.Tasty (TestTree, testGroup)
+import Test.Tasty.HUnit (testCase, (@?=))
+import Y2026 (Day, dayFromInt, run)
 
 abbreviate :: Int -> String -> String
 abbreviate n s

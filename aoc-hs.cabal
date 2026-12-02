@@ -96,6 +96,7 @@ executable aoc-hs
     default-language: Haskell2010
 
 test-suite tests
+    import: warnings
     type: exitcode-stdio-1.0
     main-is: Tests.hs
     other-modules:

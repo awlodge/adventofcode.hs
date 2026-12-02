@@ -2,16 +2,16 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 
-module Helpers.Runner (Run (..), Runner, DayRunner, run, mkRunner, Part (..), partFromInteger) where
+module Helpers.Runner (Run (..), Runner, DayRunner, run, mkRunner, Part (..), partFromInt) where
 
 type Runner = String -> Integer
 
 data Part = Part1 | Part2 deriving (Eq, Show, Enum)
 
-partFromInteger :: Integer -> Part
-partFromInteger 1 = Part1
-partFromInteger 2 = Part2
-partFromInteger x = error ("Invalid part: " ++ show x)
+partFromInt :: Int -> Part
+partFromInt 1 = Part1
+partFromInt 2 = Part2
+partFromInt x = error ("Invalid part: " ++ show x)
 
 class (Read a) => Run a where
   rPart1 :: a -> Integer

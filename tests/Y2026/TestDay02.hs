@@ -2,7 +2,8 @@ module Y2026.TestDay02 (tests) where
 
 import Y2026.TestRunner
 
-day = dayFromInteger 2
+day :: Day
+day = dayFromInt 2
 
 tests :: TestTree
 tests =

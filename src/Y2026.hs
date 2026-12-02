@@ -1,16 +1,16 @@
-module Y2026 (Day, dayFromInteger, Y2026.run, readInput) where
+module Y2026 (Day, dayFromInt, Y2026.run, readInput) where
 
-import Helpers.Runner
-import Text.Printf
-import Y2026.Day01
-import Y2026.Day02
+import Helpers.Runner (DayRunner, Part, Runner, run)
+import Text.Printf (printf)
+import Y2026.Day01 (runner)
+import Y2026.Day02 (runner)
 
 newtype Day = Day Int deriving (Eq, Show)
 
-dayFromInteger :: Integer -> Day
-dayFromInteger 1 = Day 1
-dayFromInteger 2 = Day 2
-dayFromInteger x = error ("No solution for day: " ++ show x)
+dayFromInt :: Int -> Day
+dayFromInt 1 = Day 1
+dayFromInt 2 = Day 2
+dayFromInt x = error ("No solution for day: " ++ show x)
 
 runner :: Day -> DayRunner
 runner (Day 1) = Y2026.Day01.runner

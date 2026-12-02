@@ -1,11 +1,22 @@
 module Y2026.Day02 (runner) where
 
-import Data.List
-import Data.Ord
-import Helpers.Runner
+import Data.Char (isSpace)
+import Data.List (delete, maximumBy, nub)
+import Data.Ord (comparing)
+import Helpers.Runner (DayRunner, Run (..), mkRunner)
 
 runner :: DayRunner
 runner = mkRunner @Program
+
+newtype Program = Program [Waypoint] deriving (Show, Eq)
+
+readsProgram :: ReadS Program
+readsProgram s = case traverse toWaypoint (filter (not . isSpace) s) of
+  Just ws -> [(Program ws, "")]
+  Nothing -> []
+
+instance Read Program where
+  readsPrec _ = readsProgram
 
 instance Run Program where
   rPart1 = toInteger . totalDistance
@@ -32,22 +43,8 @@ waypointsFrom w = w : waypointsFrom (next w)
 distance :: Waypoint -> Waypoint -> Int
 distance w1 w2 = 1 + length (takeWhile (/= w2) $ waypointsFrom (next w1))
 
-newtype Program = Program [Waypoint] deriving (Show, Eq)
-
-readsProgram :: ReadS Program
-readsProgram s = case traverse toWaypoint s of
-  Just ws -> [(Program ws, "")]
-  Nothing -> []
-
-instance Read Program where
-  readsPrec _ = readsProgram
-
-distancesFromStart :: Program -> Waypoint -> [Int]
-distancesFromStart (Program []) _ = []
-distancesFromStart (Program (w : ws)) s = distance s w : distancesFromStart (Program ws) w
-
 distances :: Program -> [Int]
-distances p = distancesFromStart p Red
+distances (Program ws) = zipWith distance (Red : ws) ws
 
 totalDistance :: Program -> Int
 totalDistance p = sum (distances p)

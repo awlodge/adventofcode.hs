@@ -13,4 +13,4 @@ allTests =
     ]
 
 main :: IO ()
-main = defaultMain $ allTests
+main = defaultMain allTests
