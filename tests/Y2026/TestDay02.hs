@@ -3,6 +3,8 @@ module Y2026.TestDay02 (tests) where
 import Test.HUnit
 import Y2026.TestRunner
 
+day = dayFromInteger 2
+
 testProgram1 = "obbvb"
 
 testProgram2 = "roygbv"
@@ -21,12 +23,12 @@ testProgram8 = "roygbvroygbvroygbv"
 
 tests =
   TestList
-    [ testRunner Day2 Part1 testProgram1 16,
-      testRunner Day2 Part1 testProgram2 11,
-      testRunner Day2 Part1 testProgram3 30,
-      testRunner Day2 Part1 testProgram4 35,
-      testRunner Day2 Part2 testProgram5 32,
-      testRunner Day2 Part2 testProgram6 33,
-      testRunner Day2 Part2 testProgram7 55,
-      testRunner Day2 Part2 testProgram8 103
+    [ testRunner day Part1 testProgram1 16,
+      testRunner day Part1 testProgram2 11,
+      testRunner day Part1 testProgram3 30,
+      testRunner day Part1 testProgram4 35,
+      testRunner day Part2 testProgram5 32,
+      testRunner day Part2 testProgram6 33,
+      testRunner day Part2 testProgram7 55,
+      testRunner day Part2 testProgram8 103
     ]

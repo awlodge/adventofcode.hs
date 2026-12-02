@@ -1,24 +1,29 @@
 module Y2026.Day01 (runner) where
 
 import Data.List (sort, sortBy)
-import Helpers.Runner
 import Data.Ord
+import Helpers.Runner
 
 runner :: DayRunner
-runner = baseDayRunner
-  { inputFileName = "day01.txt"
-  , part1 = productTop3 . parse
-  , part2 = productBottom3 . parse
-  }
+runner = mkRunner @Inventory
 
-productTop3 :: [Integer] -> Integer
-productTop3 xs = product (map snd (top 3 (counters xs)))
+instance Run Inventory where
+  rPart1 = productTop3
+  rPart2 = productBottom3
 
-productBottom3 :: [Integer] -> Integer
-productBottom3 xs = product (map snd (bottom 3 (counters xs)))
+newtype Inventory = Inventory [Integer] deriving (Show, Eq)
 
-parse :: String -> [Integer]
-parse input = map read (lines input)
+instance Read Inventory where
+  readsPrec _ s = [(parse s, "")]
+
+productTop3 :: Inventory -> Integer
+productTop3 (Inventory xs) = product (map snd (top 3 (counters xs)))
+
+productBottom3 :: Inventory -> Integer
+productBottom3 (Inventory xs) = product (map snd (bottom 3 (counters xs)))
+
+parse :: String -> Inventory
+parse input = Inventory (map read (lines input))
 
 counters :: (Eq a) => [a] -> [(Int, a)]
 counters [] = []

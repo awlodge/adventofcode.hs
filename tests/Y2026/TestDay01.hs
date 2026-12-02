@@ -3,10 +3,12 @@ module Y2026.TestDay01 (tests) where
 import Test.HUnit
 import Y2026.TestRunner
 
+day = dayFromInteger 1
+
 tests =
   TestList
-    [ testRunner Day1 Part1 testInput 186276,
-      testRunner Day1 Part2 testInput 193050
+    [ testRunner day Part1 testInput 186276,
+      testRunner day Part2 testInput 193050
     ]
 
 testInput =

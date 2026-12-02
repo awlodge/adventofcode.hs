@@ -1,4 +1,8 @@
-module Helpers.Runner (Runner, DayRunner(..), baseDayRunner, run, Part(..), partFromInteger) where
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE LambdaCase #-}
+{-# LANGUAGE ScopedTypeVariables #-}
+
+module Helpers.Runner (Run (..), Runner, DayRunner, run, mkRunner, Part (..), partFromInteger) where
 
 type Runner = String -> Integer
 
@@ -9,19 +13,21 @@ partFromInteger 1 = Part1
 partFromInteger 2 = Part2
 partFromInteger x = error ("Invalid part: " ++ show x)
 
-data DayRunner = DayRunner
-  { inputFileName :: String
-  , part1      :: Runner
-  , part2      :: Runner
-  }
+class (Read a) => Run a where
+  rPart1 :: a -> Integer
+  rPart1 _ = error "Part 1 not implemented"
+  rPart2 :: a -> Integer
+  rPart2 _ = error "Part 2 not implemented"
 
-baseDayRunner :: DayRunner
-baseDayRunner = DayRunner
-  { inputFileName = error "Input file name not specified"
-  , part1         = error "Part 1 not implemented"
-  , part2         = error "Part 2 not implemented"
-  }
+newtype DayRunner = DayRunner (Part -> Runner)
 
 run :: DayRunner -> Part -> Runner
-run dr Part1 = part1 dr
-run dr Part2 = part2 dr
+run (DayRunner f) = f
+
+mkRunner :: forall a. (Run a) => DayRunner
+mkRunner =
+  DayRunner
+    ( \case
+        Part1 -> rPart1 . read @a
+        Part2 -> rPart2 . read @a
+    )

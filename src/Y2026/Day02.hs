@@ -5,12 +5,11 @@ import Data.Ord
 import Helpers.Runner
 
 runner :: DayRunner
-runner =
-  baseDayRunner
-    { inputFileName = "day02.txt",
-      part1 = toInteger . totalDistance . read,
-      part2 = toInteger . totalMaxDistance . read
-    }
+runner = mkRunner @Program
+
+instance Run Program where
+  rPart1 = toInteger . totalDistance
+  rPart2 = toInteger . totalMaxDistance
 
 data Waypoint = Red | Orange | Yellow | Green | Blue | Violet deriving (Show, Eq, Enum)
 

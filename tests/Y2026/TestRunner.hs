@@ -1,4 +1,4 @@
-module Y2026.TestRunner (testRunner, Day (..), Part (..)) where
+module Y2026.TestRunner (testRunner, dayFromInteger, Part (..)) where
 
 import Helpers.Runner
 import Test.HUnit
