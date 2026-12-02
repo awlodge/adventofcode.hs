@@ -66,6 +66,7 @@ library
 
     other-modules:
         Y2026.Day01
+        Y2026.Day02
 
     -- LANGUAGE extensions used by modules in this package.
     -- other-extensions:
@@ -100,6 +101,7 @@ test-suite tests
     other-modules:
         Y2026.TestRunner
         Y2026.TestDay01
+        Y2026.TestDay02
     build-depends: base ^>=4.21
                  , HUnit ^>=1.6
                  , aoc-hs
