@@ -1,12 +1,13 @@
 module Y2026.TestDay01 (tests) where
 
-import Test.HUnit
 import Y2026.TestRunner
 
 day = dayFromInteger 1
 
+tests :: TestTree
 tests =
-  TestList
+  dayTestGroup
+    day
     [ testRunner day Part1 testInput 186276,
       testRunner day Part2 testInput 193050
     ]

@@ -1,9 +1,22 @@
-module Y2026.TestRunner (testRunner, dayFromInteger, Part (..)) where
+module Y2026.TestRunner (testRunner, dayFromInteger, Part (..), TestTree, dayTestGroup) where
 
 import Helpers.Runner
-import Test.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 import Y2026
 
-testRunner :: Day -> Part -> String -> Integer -> Test
+abbreviate :: Int -> String -> String
+abbreviate n s
+  | length s <= n = s
+  | otherwise = take (n - 3) s ++ "..."
+
+testLabel :: Part -> String -> String
+testLabel part input = show part ++ " " ++ abbreviate 15 (show input)
+
+testRunner :: Day -> Part -> String -> Integer -> TestTree
 testRunner day part input expected =
-  TestLabel ("run Y2026 [" ++ show day ++ "] [" ++ show part ++ "]") (TestCase (assertEqual "" expected (Y2026.run day part input)))
+  testCase (testLabel part input) $
+    Y2026.run day part input @?= expected
+
+dayTestGroup :: Day -> [TestTree] -> TestTree
+dayTestGroup day = testGroup (show day)
