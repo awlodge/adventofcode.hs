@@ -65,6 +65,7 @@ library
         Y2026
 
     other-modules:
+        Helpers.Parse
         Y2026.Day01
         Y2026.Day02
 

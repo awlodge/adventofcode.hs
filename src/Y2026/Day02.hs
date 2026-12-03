@@ -4,19 +4,17 @@ import Data.Char (isSpace)
 import Data.List (delete, maximumBy, nub)
 import Data.Ord (comparing)
 import Helpers.Runner (DayRunner, Run (..), mkRunner)
+import Helpers.Parse (Parse (tryParse))
 
 runner :: DayRunner
 runner = mkRunner @Program
 
 newtype Program = Program [Waypoint] deriving (Show, Eq)
 
-readsProgram :: ReadS Program
-readsProgram s = case traverse toWaypoint (filter (not . isSpace) s) of
-  Just ws -> [(Program ws, "")]
-  Nothing -> []
-
-instance Read Program where
-  readsPrec _ = readsProgram
+instance Parse Program where
+  tryParse s = case traverse toWaypoint (filter (not . isSpace) s) of
+    Just ws -> Just (Program ws)
+    Nothing -> Nothing
 
 instance Run Program where
   rPart1 = toInteger . totalDistance

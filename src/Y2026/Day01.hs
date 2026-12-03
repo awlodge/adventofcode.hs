@@ -3,6 +3,7 @@ module Y2026.Day01 (runner) where
 import Data.List (sort, sortOn)
 import Data.Ord (Down (Down))
 import Helpers.Runner (DayRunner, Run (..), mkRunner)
+import Helpers.Parse (Parse (tryParse))
 
 runner :: DayRunner
 runner = mkRunner @Inventory
@@ -13,17 +14,14 @@ instance Run Inventory where
   rPart1 = productTop3
   rPart2 = productBottom3
 
-instance Read Inventory where
-  readsPrec _ s = [(parse s, "")]
+instance Parse Inventory where
+  tryParse input = Just (Inventory (map read (lines input)))
 
 productTop3 :: Inventory -> Integer
 productTop3 (Inventory xs) = product (map snd (top 3 (counters xs)))
 
 productBottom3 :: Inventory -> Integer
 productBottom3 (Inventory xs) = product (map snd (bottom 3 (counters xs)))
-
-parse :: String -> Inventory
-parse input = Inventory (map read (lines input))
 
 counters :: (Eq a) => [a] -> [(Int, a)]
 counters [] = []

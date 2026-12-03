@@ -18,6 +18,7 @@ where
 
 import Data.Ix (inRange)
 import Text.Printf (printf)
+import Helpers.Parse ( Parse (parse) )
 
 type Runner = String -> Integer
 
@@ -28,7 +29,7 @@ partFromInt 1 = Part1
 partFromInt 2 = Part2
 partFromInt x = error ("Invalid part: " ++ show x)
 
-class (Read a) => Run a where
+class (Parse a) => Run a where
   rPart1 :: a -> Integer
   rPart1 _ = error "Part 1 not implemented"
   rPart2 :: a -> Integer
@@ -43,8 +44,8 @@ mkRunner :: forall a. (Run a) => DayRunner
 mkRunner =
   DayRunner
     ( \case
-        Part1 -> rPart1 . read @a
-        Part2 -> rPart2 . read @a
+        Part1 -> rPart1 . parse @a
+        Part2 -> rPart2 . parse @a
     )
 
 data Day = Day Int DayRunner
