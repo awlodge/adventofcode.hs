@@ -1,6 +1,6 @@
 module Y2026.Day03 (runner) where
 
-import Helpers.Grid (Cell (fromChar, toChar), Direction (East, South, SouthEast), Grid, Point, at, inside, offset, sMul, toPoint, walk, (<+>))
+import Helpers.Grid (Cell (fromChar, toChar), Direction (East, South, SouthEast), Grid, Point, at, inside, offset, walk)
 import Helpers.Parse (Parse (..))
 import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
 
@@ -33,10 +33,10 @@ hasSquareAt g p n =
     mv d = offset d n p
     isTree q = at g q == Just Tree
 
-countSquaresAt :: Grid Tile -> Point -> Int
+countSquaresAt :: TileGrid -> Point -> Int
 countSquaresAt g p = length [n | n <- takeWhile fits [1 ..], hasSquareAt g p n]
   where
-    fits n = inside g (p <+> sMul n (toPoint SouthEast))
+    fits n = inside g (offset SouthEast n p)
 
 trees :: TileGrid -> [Point]
 trees g = [p | (p, Tree) <- walk g]
