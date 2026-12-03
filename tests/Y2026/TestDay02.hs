@@ -1,7 +1,7 @@
 module Y2026.TestDay02 (tests) where
 
 import Y2026.TestRunner
-  ( DayTestRunner (DayTestRunner),
+  ( DayTestCase (DayTestRunner),
     Part (Part1, Part2),
     TestTree,
     dayTestGroup,
