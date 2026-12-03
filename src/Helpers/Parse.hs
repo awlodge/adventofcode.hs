@@ -1,8 +1,9 @@
-module Helpers.Parse (Parse(..)) where
+module Helpers.Parse (Parse (..), parse) where
+
+import Data.Maybe (fromMaybe)
 
 class Parse a where
   tryParse :: String -> Maybe a
-  parse :: String -> a
-  parse x = case tryParse x of
-    Just y  -> y
-    Nothing -> error "Parse failed"
+
+parse :: (Parse a) => String -> a
+parse = fromMaybe (error "Parse failed") . tryParse

@@ -2,8 +2,9 @@ module Y2026.Day01 (runner) where
 
 import Data.List (sort, sortOn)
 import Data.Ord (Down (Down))
-import Helpers.Runner (DayRunner, Run (..), mkRunner)
 import Helpers.Parse (Parse (tryParse))
+import Helpers.Runner (DayRunner, Run (..), mkRunner)
+import Text.Read (readMaybe)
 
 runner :: DayRunner
 runner = mkRunner @Inventory
@@ -15,7 +16,7 @@ instance Run Inventory where
   rPart2 = productBottom3
 
 instance Parse Inventory where
-  tryParse input = Just (Inventory (map read (lines input)))
+  tryParse input = Inventory <$> traverse readMaybe (lines input)
 
 productTop3 :: Inventory -> Integer
 productTop3 (Inventory xs) = product (map snd (top 3 (counters xs)))

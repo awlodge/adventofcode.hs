@@ -17,8 +17,8 @@ module Helpers.Runner
 where
 
 import Data.Ix (inRange)
+import Helpers.Parse (Parse, parse)
 import Text.Printf (printf)
-import Helpers.Parse ( Parse (parse) )
 
 type Runner = String -> Integer
 

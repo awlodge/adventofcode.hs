@@ -3,8 +3,8 @@ module Y2026.Day02 (runner) where
 import Data.Char (isSpace)
 import Data.List (delete, maximumBy, nub)
 import Data.Ord (comparing)
-import Helpers.Runner (DayRunner, Run (..), mkRunner)
 import Helpers.Parse (Parse (tryParse))
+import Helpers.Runner (DayRunner, Run (..), mkRunner)
 
 runner :: DayRunner
 runner = mkRunner @Program
@@ -12,9 +12,7 @@ runner = mkRunner @Program
 newtype Program = Program [Waypoint] deriving (Show, Eq)
 
 instance Parse Program where
-  tryParse s = case traverse toWaypoint (filter (not . isSpace) s) of
-    Just ws -> Just (Program ws)
-    Nothing -> Nothing
+  tryParse s = Program <$> traverse toWaypoint (filter (not . isSpace) s)
 
 instance Run Program where
   rPart1 = toInteger . totalDistance
