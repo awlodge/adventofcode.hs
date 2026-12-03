@@ -13,7 +13,7 @@ abbreviate n s
 testLabel :: Part -> String -> String
 testLabel part input = show part ++ " " ++ abbreviate 15 (show input)
 
-data DayTestCase = DayTestRunner Part String Integer
+data DayTestCase = DayTestCase Part String Integer
 
 dayTestGroup :: Int -> [DayTestCase] -> TestTree
 dayTestGroup n cases =
@@ -21,5 +21,5 @@ dayTestGroup n cases =
    in testGroup (show day) (map (testRunner day) cases)
 
 testRunner :: Day -> DayTestCase -> TestTree
-testRunner day (DayTestRunner part input expected) =
+testRunner day (DayTestCase part input expected) =
   testCase (testLabel part input) $ run day part input @?= expected
