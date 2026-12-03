@@ -1,4 +1,4 @@
-module Y2026.TestDay03 (tests, testGrid1) where
+module Y2026.TestDay03 (tests) where
 
 import Test.Tasty (TestTree)
 import Y2026.TestRunner (DayTestCase (DayTestCase), Part (..), dayTestGroup)

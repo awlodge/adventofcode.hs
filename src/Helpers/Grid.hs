@@ -7,6 +7,7 @@ module Helpers.Grid
     Direction (..),
     toPoint,
     plusD,
+    offset,
     Cell (..),
     Grid,
     inside,
@@ -53,6 +54,9 @@ toPoint NorthWest = Point (-1) (-1)
 plusD :: Direction -> Point -> Point
 plusD d p = p <+> toPoint d
 
+offset :: Direction -> Int -> Point -> Point
+offset d n p = p <+> sMul n (toPoint d)
+
 class Cell a where
   toChar :: a -> Char
   fromChar :: Char -> Maybe a
@@ -85,7 +89,7 @@ moveN grid d n p
   | inside grid x = Just x
   | otherwise = Nothing
   where
-    x = p <+> sMul n (toPoint d)
+    x = offset d n p
 
 walkFrom :: Grid a -> Direction -> Point -> [(Point, a)]
 walkFrom grid d p =

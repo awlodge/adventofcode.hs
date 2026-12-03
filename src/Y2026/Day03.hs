@@ -1,6 +1,6 @@
-module Y2026.Day03 where
+module Y2026.Day03 (runner) where
 
-import Helpers.Grid (Cell (fromChar, toChar), Direction (East, South, SouthEast), Grid, Point, inside, sMul, toPoint, walk, (<!>), (<+>))
+import Helpers.Grid (Cell (fromChar, toChar), Direction (East, South, SouthEast), Grid, Point, at, inside, offset, sMul, toPoint, walk, (<!>), (<+>))
 import Helpers.Parse (Parse (..))
 import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
 
@@ -16,26 +16,30 @@ instance Cell Tile where
   fromChar '.' = Just Ground
   fromChar _ = Nothing
 
-newtype Forest = Forest (Grid Tile) deriving (Show, Eq)
+type TileGrid = Grid Tile
+
+newtype Forest = Forest TileGrid deriving (Show, Eq)
 
 instance Parse Forest where
   tryParse s = Forest <$> tryParse s
 
 instance Run Forest where
-  rPart1 = toInteger . countSquares
+  rPart1 (Forest g) = toInteger (countSquares g)
 
-hasSquareAt :: Forest -> Point -> Int -> Bool
-hasSquareAt (Forest g) p n =
+hasSquareAt :: TileGrid -> Point -> Int -> Bool
+hasSquareAt g p n =
   all isTree [p, mv East, mv SouthEast, mv South]
   where
-    mv d = sMul n (toPoint d) <+> p
-    isTree q = inside g q && g <!> q == Tree
+    mv d = offset d n p
+    isTree q = at g q == Just Tree
 
-countSquaresAt :: Forest -> Point -> Int
-countSquaresAt (Forest g) p = length (filter (hasSquareAt (Forest g) p) (takeWhile (\n -> inside g (p <+> sMul n (toPoint East))) (iterate (+ 1) 1)))
+countSquaresAt :: Grid Tile -> Point -> Int
+countSquaresAt g p = length [n | n <- takeWhile fits [1 ..], hasSquareAt g p n]
+  where
+    fits n = inside g (p <+> sMul n (toPoint SouthEast))
 
-trees :: Forest -> [Point]
-trees (Forest g) = map fst (filter (\x -> snd x == Tree) (walk g))
+trees :: TileGrid -> [Point]
+trees g = [p | (p, Tree) <- walk g]
 
-countSquares :: Forest -> Int
-countSquares f = sum (map (countSquaresAt f) (trees f))
+countSquares :: TileGrid -> Int
+countSquares g = sum [countSquaresAt g p | p <- trees g]
