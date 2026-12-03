@@ -33,7 +33,7 @@ import Helpers.Parse (Parse (tryParse))
 data Point = Point Int Int deriving (Show, Eq, Ord, Ix)
 
 (<+>) :: Point -> Point -> Point
-(<+>) (Point x1 y1) (Point x2 y2) = Point (x1 + x2) (y1 + y2)
+(Point x1 y1) <+> (Point x2 y2) = Point (x1 + x2) (y1 + y2)
 
 sMul :: Int -> Point -> Point
 sMul n (Point x y) = Point (x * n) (y * n)
@@ -72,7 +72,7 @@ at g p
   | otherwise = Nothing
 
 (<!>) :: Grid a -> Point -> a
-(<!>) (Grid arr) p = arr ! p
+Grid arr <!> p = arr ! p
 
 walk :: Grid a -> [(Point, a)]
 walk (Grid arr) = assocs arr
@@ -81,10 +81,9 @@ move :: Grid a -> Direction -> Point -> Maybe Point
 move grid d = moveN grid d 1
 
 moveN :: Grid a -> Direction -> Int -> Point -> Maybe Point
-moveN grid d n p =
-  if inside grid x
-    then Just x
-    else Nothing
+moveN grid d n p
+  | inside grid x = Just x
+  | otherwise = Nothing
   where
     x = p <+> sMul n (toPoint d)
 
