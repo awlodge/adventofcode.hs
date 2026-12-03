@@ -31,7 +31,7 @@ instance Run Forest where
 trees :: TileGrid -> [Point]
 trees g = [p | (p, Tree) <- walk g]
 
-countAlignedSquares :: Grid Tile -> Int
+countAlignedSquares :: TileGrid -> Int
 countAlignedSquares g =
   length [() | p <- trees g, n <- takeWhile (fits p) [1 ..], hasSquareAt g p (offset East n p)]
   where
