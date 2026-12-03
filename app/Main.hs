@@ -1,18 +1,18 @@
 module Main (main) where
 
-import Helpers.Runner (Part, partFromInt)
+import Helpers.Runner (Day, Part, partFromInt, readInput, run)
 import System.Environment (getArgs)
-import Y2026 (Day, dayFromInt, readInput, run)
+import Y2026 (baseDir, dayFromInt)
 
 parseArgs :: [String] -> (Day, Part)
-parseArgs [dayStr, partStr] = (dayFromInt (read dayStr), partFromInt (read partStr))
+parseArgs [dayStr, partStr] = (Y2026.dayFromInt (read dayStr), partFromInt (read partStr))
 parseArgs _ = error "Usage: aoc-hs <day> <part>"
 
 inputDir :: FilePath
-inputDir = "input"
+inputDir = Y2026.baseDir "input"
 
 main :: IO ()
 main = do
   (day, part) <- parseArgs <$> getArgs
   inputData <- readInput inputDir day
-  print (Y2026.run day part inputData)
+  print (run day part inputData)

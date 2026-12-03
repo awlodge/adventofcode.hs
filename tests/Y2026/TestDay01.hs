@@ -1,16 +1,18 @@
 module Y2026.TestDay01 (tests) where
 
 import Y2026.TestRunner
-
-day :: Day
-day = dayFromInt 1
+  ( Part (Part1, Part2),
+    TestTree,
+    dayTestGroup,
+    testRunner,
+  )
 
 tests :: TestTree
 tests =
   dayTestGroup
-    day
-    [ testRunner day Part1 testInput 186276,
-      testRunner day Part2 testInput 193050
+    1
+    [ testRunner 1 Part1 testInput 186276,
+      testRunner 1 Part2 testInput 193050
     ]
 
 testInput :: String
