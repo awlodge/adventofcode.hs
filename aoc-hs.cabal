@@ -61,14 +61,15 @@ library
 
     -- Modules included in this library.
     exposed-modules:
+        Helpers.Grid
         Helpers.Runner
+        Helpers.Parse
         Y2026
 
     other-modules:
-        Helpers.Grid
-        Helpers.Parse
         Y2026.Day01
         Y2026.Day02
+        Y2026.Day03
 
     -- LANGUAGE extensions used by modules in this package.
     default-extensions: TypeApplications
@@ -106,6 +107,7 @@ test-suite tests
         Y2026.TestRunner
         Y2026.TestDay01
         Y2026.TestDay02
+        Y2026.TestDay03
     build-depends: base ^>=4.21
                  , tasty
                  , tasty-hunit

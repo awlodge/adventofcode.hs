@@ -1,14 +1,16 @@
 module Y2026 (dayFromInt, baseDir) where
 
 import Helpers.Runner (Day, mkDays)
-import Y2026.Day01 (runner)
-import Y2026.Day02 (runner)
+import qualified Y2026.Day01
+import qualified Y2026.Day02
+import qualified Y2026.Day03
 
 dayFromInt :: Int -> Day
 dayFromInt =
   mkDays
     [ (1, Y2026.Day01.runner),
-      (2, Y2026.Day02.runner)
+      (2, Y2026.Day02.runner),
+      (3, Y2026.Day03.runner)
     ]
 
 baseDir :: FilePath -> FilePath
