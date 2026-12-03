@@ -1,6 +1,6 @@
 module Y2026.Day03 (runner) where
 
-import Helpers.Grid (Cell (fromChar, toChar), Direction (East, South, SouthEast), Grid, Point, at, inside, offset, sMul, toPoint, walk, (<!>), (<+>))
+import Helpers.Grid (Cell (fromChar, toChar), Direction (East, South, SouthEast), Grid, Point, at, inside, offset, sMul, toPoint, walk, (<+>))
 import Helpers.Parse (Parse (..))
 import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
 
