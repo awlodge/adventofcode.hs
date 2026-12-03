@@ -4,7 +4,7 @@ module Helpers.Grid
   ( Point (..),
     (<+>),
     (<->),
-    reflect,
+    turnRight,
     sMul,
     Direction (..),
     toPoint,
@@ -12,7 +12,7 @@ module Helpers.Grid
     offset,
     Cell (..),
     Grid,
-    end,
+    maxPoint,
     inside,
     at,
     (<!>),
@@ -42,8 +42,8 @@ data Point = Point Int Int deriving (Show, Eq, Ord, Ix)
 (<->) :: Point -> Point -> Point
 (Point x1 y1) <-> (Point x2 y2) = Point (x1 - x2) (y1 - y2)
 
-reflect :: Point -> Point
-reflect (Point x y) = Point y (-x)
+turnRight :: Point -> Point
+turnRight (Point x y) = Point y (-x)
 
 sMul :: Int -> Point -> Point
 sMul n (Point x y) = Point (x * n) (y * n)
@@ -76,8 +76,8 @@ instance Cell Char where
 
 newtype Grid a = Grid (Array Point a) deriving (Eq, Show, Functor, Foldable, Traversable)
 
-end :: Grid a -> Point
-end (Grid arr) = snd (bounds arr)
+maxPoint :: Grid a -> Point
+maxPoint (Grid arr) = snd (bounds arr)
 
 inside :: Grid a -> Point -> Bool
 inside (Grid arr) = inRange (bounds arr)

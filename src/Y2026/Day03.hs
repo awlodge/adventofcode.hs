@@ -1,7 +1,7 @@
 module Y2026.Day03 (runner) where
 
-import Data.Array (range)
-import Helpers.Grid (Cell (fromChar, toChar), Direction (East, SouthEast), Grid, Point, at, end, inside, offset, plusD, reflect, walk, (<+>), (<->))
+import Data.Ix (range)
+import Helpers.Grid (Cell (fromChar, toChar), Direction (East, SouthEast), Grid, Point, at, inside, maxPoint, offset, plusD, turnRight, walk, (<+>), (<->))
 import Helpers.Parse (Parse (..))
 import Helpers.Runner (DayRunner, Run (rPart1, rPart2), mkRunner)
 
@@ -28,29 +28,22 @@ instance Run Forest where
   rPart1 (Forest g) = toInteger (countAlignedSquares g)
   rPart2 (Forest g) = toInteger (countAllSquares g)
 
-hasAlignedSquareAt :: TileGrid -> Point -> Int -> Bool
-hasAlignedSquareAt g p n = hasSquareAt g p (offset East n p)
-
-countAlignedSquaresAt :: TileGrid -> Point -> Int
-countAlignedSquaresAt g p = length [n | n <- takeWhile fits [1 ..], hasAlignedSquareAt g p n]
-  where
-    fits n = inside g (offset SouthEast n p)
-
 trees :: TileGrid -> [Point]
 trees g = [p | (p, Tree) <- walk g]
 
-countAlignedSquares :: TileGrid -> Int
-countAlignedSquares g = sum [countAlignedSquaresAt g p | p <- trees g]
+countAlignedSquares :: Grid Tile -> Int
+countAlignedSquares g =
+  length [() | p <- trees g, n <- takeWhile (fits p) [1 ..], hasSquareAt g p (offset East n p)]
+  where
+    fits p n = inside g (offset SouthEast n p)
 
 hasSquareAt :: TileGrid -> Point -> Point -> Bool
 hasSquareAt g p q =
   all isTree [p, q, p <+> t, q <+> t]
   where
-    t = reflect (q <-> p)
+    t = turnRight (q <-> p)
     isTree x = at g x == Just Tree
 
-countAllSquaresAt :: TileGrid -> Point -> Int
-countAllSquaresAt g p = length [q | q <- range (plusD East p, end g), hasSquareAt g p q]
-
 countAllSquares :: TileGrid -> Int
-countAllSquares g = sum [countAllSquaresAt g p | p <- trees g]
+countAllSquares g =
+  length [() | p <- trees g, q <- range (plusD East p, maxPoint g), hasSquareAt g p q]
