@@ -1,8 +1,9 @@
 module Y2026.Day03 (runner) where
 
-import Helpers.Grid (Cell (fromChar, toChar), Direction (East, South, SouthEast), Grid, Point, at, inside, offset, walk)
+import Data.Array (range)
+import Helpers.Grid (Cell (fromChar, toChar), Direction (East, SouthEast), Grid, Point, at, end, inside, offset, plusD, reflect, walk, (<+>), (<->))
 import Helpers.Parse (Parse (..))
-import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
+import Helpers.Runner (DayRunner, Run (rPart1, rPart2), mkRunner)
 
 runner :: DayRunner
 runner = mkRunner @Forest
@@ -24,22 +25,32 @@ instance Parse Forest where
   tryParse s = Forest <$> tryParse s
 
 instance Run Forest where
-  rPart1 (Forest g) = toInteger (countSquares g)
+  rPart1 (Forest g) = toInteger (countAlignedSquares g)
+  rPart2 (Forest g) = toInteger (countAllSquares g)
 
-hasSquareAt :: TileGrid -> Point -> Int -> Bool
-hasSquareAt g p n =
-  all isTree [p, mv East, mv SouthEast, mv South]
-  where
-    mv d = offset d n p
-    isTree q = at g q == Just Tree
+hasAlignedSquareAt :: TileGrid -> Point -> Int -> Bool
+hasAlignedSquareAt g p n = hasSquareAt g p (offset East n p)
 
-countSquaresAt :: TileGrid -> Point -> Int
-countSquaresAt g p = length [n | n <- takeWhile fits [1 ..], hasSquareAt g p n]
+countAlignedSquaresAt :: TileGrid -> Point -> Int
+countAlignedSquaresAt g p = length [n | n <- takeWhile fits [1 ..], hasAlignedSquareAt g p n]
   where
     fits n = inside g (offset SouthEast n p)
 
 trees :: TileGrid -> [Point]
 trees g = [p | (p, Tree) <- walk g]
 
-countSquares :: TileGrid -> Int
-countSquares g = sum [countSquaresAt g p | p <- trees g]
+countAlignedSquares :: TileGrid -> Int
+countAlignedSquares g = sum [countAlignedSquaresAt g p | p <- trees g]
+
+hasSquareAt :: TileGrid -> Point -> Point -> Bool
+hasSquareAt g p q =
+  all isTree [p, q, p <+> t, q <+> t]
+  where
+    t = reflect (q <-> p)
+    isTree x = at g x == Just Tree
+
+countAllSquaresAt :: TileGrid -> Point -> Int
+countAllSquaresAt g p = length [q | q <- range (plusD East p, end g), hasSquareAt g p q]
+
+countAllSquares :: TileGrid -> Int
+countAllSquares g = sum [countAllSquaresAt g p | p <- trees g]

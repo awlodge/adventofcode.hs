@@ -16,7 +16,15 @@ tests =
       DayTestCase Part1 testGrid7 2,
       DayTestCase Part1 testGrid8 2,
       DayTestCase Part1 testGrid9 5,
-      DayTestCase Part1 testGrid10 30
+      DayTestCase Part1 testGrid10 30,
+      DayTestCase Part2 testGrid1 1,
+      DayTestCase Part2 testGrid11 1,
+      DayTestCase Part2 testGrid12 1,
+      DayTestCase Part2 testGrid13 1,
+      DayTestCase Part2 testGrid14 6,
+      DayTestCase Part2 testGrid15 6,
+      DayTestCase Part2 testGrid16 5,
+      DayTestCase Part2 testGrid17 196
     ]
 
 testGrid1 :: String
@@ -118,4 +126,82 @@ testGrid10 =
   #####
   #####
   #####
+  """
+
+testGrid11 :: String
+testGrid11 =
+  """
+  .#...
+  ....#
+  .....
+  #....
+  ...#.
+  """
+
+testGrid12 :: String
+testGrid12 =
+  """
+  ..#..
+  .....
+  #...#
+  .....
+  ..#..
+  """
+
+testGrid13 :: String
+testGrid13 =
+  """
+  ....#..
+  .......
+  #......
+  .......
+  ......#
+  .......
+  ..#....
+  """
+
+testGrid14 :: String
+testGrid14 =
+  """
+  #..#..#
+  .......
+  .......
+  #..#..#
+  .......
+  .......
+  #..#..#
+  """
+
+testGrid15 :: String
+testGrid15 =
+  """
+  ..#....
+  ....#..
+  .#....#
+  ...#...
+  #....#.
+  ..#....
+  ....#..
+  """
+
+testGrid16 :: String
+testGrid16 =
+  """
+  #.###
+  .##.#
+  ##.##
+  .#.#.
+  .##.#
+  """
+
+testGrid17 :: String
+testGrid17 =
+  """
+  #######
+  #######
+  #######
+  #######
+  #######
+  #######
+  #######
   """
