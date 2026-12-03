@@ -1,4 +1,4 @@
-module Y2026.TestRunner (testRunner, Part (..), TestTree, dayTestGroup) where
+module Y2026.TestRunner (Part (..), TestTree, DayTestRunner (..), dayTestGroup) where
 
 import Helpers.Runner (Part (..), run)
 import Test.Tasty (TestTree, testGroup)
@@ -13,11 +13,13 @@ abbreviate n s
 testLabel :: Part -> String -> String
 testLabel part input = show part ++ " " ++ abbreviate 15 (show input)
 
-testRunner :: Int -> Part -> String -> Integer -> TestTree
-testRunner day part input expected =
+testRunner :: Int -> DayTestRunner -> TestTree
+testRunner day (DayTestRunner part input expected) =
   let d = Y2026.dayFromInt day
    in testCase (testLabel part input) $
         run d part input @?= expected
 
-dayTestGroup :: Int -> [TestTree] -> TestTree
-dayTestGroup day = testGroup ("Day " ++ show day)
+data DayTestRunner = DayTestRunner Part String Integer
+
+dayTestGroup :: Int -> [DayTestRunner] -> TestTree
+dayTestGroup day tests = testGroup ("Day " ++ show day) (map (testRunner day) tests)

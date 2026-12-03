@@ -6,7 +6,6 @@ module Helpers.Runner
   ( Run (..),
     Runner,
     DayRunner,
-    dRun,
     mkRunner,
     Part (..),
     partFromInt,
@@ -48,24 +47,23 @@ mkRunner =
         Part2 -> rPart2 . read @a
     )
 
-newtype Day = Day (Int, DayRunner)
+data Day = Day Int DayRunner
 
 mkDays :: [(Int, DayRunner)] -> Int -> Day
-mkDays days x =
-  if inRange (1, 12) x
-    then case lookup x days of
-      Just y -> Day (x, y)
+mkDays days x
+  | not (inRange (1, 12) x) = error ("Invalid day: " ++ show x)
+  | otherwise = case lookup x days of
+      Just r -> Day x r
       Nothing -> error ("No solution for day " ++ show x)
-    else error ("Invalid day: " ++ show x)
 
 instance Show Day where
-  showsPrec _ (Day (x, _)) = shows ("Day " ++ show x)
+  show (Day x _) = "Day " ++ show x
 
 inputFileName :: Day -> FilePath
-inputFileName (Day (x, _)) = printf "day%02d.txt" x
+inputFileName (Day x _) = printf "day%02d.txt" x
 
 run :: Day -> Part -> Runner
-run (Day (_, r)) = dRun r
+run (Day _ r) = dRun r
 
 inputFilePath :: FilePath -> Day -> FilePath
 inputFilePath baseDir day = baseDir ++ inputFileName day
