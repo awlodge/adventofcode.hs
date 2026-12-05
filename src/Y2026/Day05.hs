@@ -2,7 +2,8 @@
 
 module Y2026.Day05 where
 
-import Data.Set (Set, fromList, singleton, toList)
+import Data.Set (Set)
+import qualified Data.Set as Set
 import Helpers.Digits (digits, digitsIn, fromDigits)
 import Helpers.Parse (Parse (tryParse))
 import Helpers.Regex (Regex, makeRegex, matchGroups)
@@ -46,10 +47,7 @@ press (Map a b) x = fromDigits (concatMap (\y -> if y == a then digits b else [y
 press Oct x = fromDigits (digitsIn 8 x)
 press Bksp x = x `div` 10
 
-pressSeq :: [Button] -> Integer
-pressSeq = foldr press 0
-
 reachableNPresses :: Int -> [Button] -> Set Integer
-reachableNPresses n bs = iterate step (singleton 0) !! n
+reachableNPresses n bs = iterate step (Set.singleton 0) !! n
   where
-    step xs = fromList [press b x | x <- toList xs, b <- bs]
+    step xs = Set.fromList [press b x | x <- Set.toList xs, b <- bs]

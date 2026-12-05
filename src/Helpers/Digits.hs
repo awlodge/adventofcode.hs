@@ -16,5 +16,4 @@ digitsIn base x
     go n = let (q, r) = n `divMod` base in r : go q
 
 fromDigitsIn :: (Integral a) => a -> [a] -> a
-fromDigitsIn _ [] = error "Cannot call fromDigitsIn on empty list"
-fromDigitsIn base (x : xs) = x + base * (if null xs then 0 else fromDigitsIn base xs)
+fromDigitsIn base = foldr (\d acc -> d + base * acc) 0
