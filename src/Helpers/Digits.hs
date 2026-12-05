@@ -1,9 +1,12 @@
 module Helpers.Digits (digits, fromDigits) where
 
-digits :: Int -> [Int]
-digits 0 = []
-digits x = x `mod` 10 : digits (x `div` 10)
+digits :: (Integral a) => a -> [a]
+digits 0 = [0]
+digits x = go x
+  where
+    go 0 = []
+    go n = let (q, r) = n `divMod` 10 in r : go q
 
-fromDigits :: [Int] -> Int
+fromDigits :: (Integral a) => [a] -> a
 fromDigits [] = 0
 fromDigits (x : xs) = x + 10 * fromDigits xs

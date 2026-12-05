@@ -19,9 +19,9 @@ instance Parse Buttons where
   tryParse input = Buttons <$> traverse tryParse (words input)
 
 instance Run Buttons where
-  rPart1 (Buttons bs) = (toInteger . sum . resultsNPresses 3) bs
+  rPart1 (Buttons bs) = (sum . resultsNPresses 3) bs
 
-data Button = Append Int | Mul Int | Div Int | Map Int Int | Oct | Bksp deriving (Show, Eq)
+data Button = Append Integer | Mul Integer | Div Integer | Map Integer Integer | Oct | Bksp deriving (Show, Eq)
 
 instance Parse Button where
   tryParse (isMatch rAppend -> Just [x]) = Just (Append (read x))
@@ -40,7 +40,7 @@ rMap = makeRegex "^\\[([0-9]+)->([0-9]+)\\]$"
 rOct = makeRegex "^\\[oct]$"
 rBksp = makeRegex "^\\[bksp]$"
 
-press :: Button -> Int -> Int
+press :: Button -> Integer -> Integer
 press (Append n) x = fromDigits (digits n ++ digits x)
 press (Mul n) x = n * x
 press (Div n) x = x `div` n
@@ -48,8 +48,8 @@ press (Map a b) x = fromDigits (map (\y -> if y == a then b else y) (digits x))
 press Oct x = read (showOct x "")
 press Bksp x = x `div` 10
 
-pressSeq :: [Button] -> Int
+pressSeq :: [Button] -> Integer
 pressSeq = foldr press 0
 
-resultsNPresses :: Int -> [Button] -> [Int]
+resultsNPresses :: Int -> [Button] -> [Integer]
 resultsNPresses n bs = nub (map pressSeq (replicateM n bs))
