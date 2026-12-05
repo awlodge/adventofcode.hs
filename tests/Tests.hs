@@ -5,6 +5,7 @@ import qualified Y2026.TestDay01
 import qualified Y2026.TestDay02
 import qualified Y2026.TestDay03
 import qualified Y2026.TestDay04
+import qualified Y2026.TestDay05
 
 allTests :: TestTree
 allTests =
@@ -13,7 +14,8 @@ allTests =
     [ Y2026.TestDay01.tests,
       Y2026.TestDay02.tests,
       Y2026.TestDay03.tests,
-      Y2026.TestDay04.tests
+      Y2026.TestDay04.tests,
+      Y2026.TestDay05.tests
     ]
 
 main :: IO ()

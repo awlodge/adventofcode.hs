@@ -61,9 +61,11 @@ library
 
     -- Modules included in this library.
     exposed-modules:
+        Helpers.Digits
         Helpers.Grid
-        Helpers.Runner
         Helpers.Parse
+        Helpers.Regex
+        Helpers.Runner
         Y2026
 
     other-modules:
@@ -71,6 +73,7 @@ library
         Y2026.Day02
         Y2026.Day03
         Y2026.Day04
+        Y2026.Day05
 
     -- LANGUAGE extensions used by modules in this package.
     default-extensions: TypeApplications
@@ -79,6 +82,7 @@ library
     build-depends:    containers ^>=0.7
                     , base ^>=4.21
                     , array
+                    , regex-tdfa
     default-language: Haskell2010
 
 executable aoc-hs
@@ -111,6 +115,7 @@ test-suite tests
         Y2026.TestDay02
         Y2026.TestDay03
         Y2026.TestDay04
+        Y2026.TestDay05
     build-depends: base ^>=4.21
                  , tasty
                  , tasty-hunit
