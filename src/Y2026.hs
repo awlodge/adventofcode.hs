@@ -4,13 +4,15 @@ import Helpers.Runner (Day, mkDays)
 import qualified Y2026.Day01
 import qualified Y2026.Day02
 import qualified Y2026.Day03
+import qualified Y2026.Day04
 
 dayFromInt :: Int -> Day
 dayFromInt =
   mkDays
     [ (1, Y2026.Day01.runner),
       (2, Y2026.Day02.runner),
-      (3, Y2026.Day03.runner)
+      (3, Y2026.Day03.runner),
+      (4, Y2026.Day04.runner)
     ]
 
 baseDir :: FilePath -> FilePath

@@ -70,6 +70,7 @@ library
         Y2026.Day01
         Y2026.Day02
         Y2026.Day03
+        Y2026.Day04
 
     -- LANGUAGE extensions used by modules in this package.
     default-extensions: TypeApplications
@@ -108,6 +109,7 @@ test-suite tests
         Y2026.TestDay01
         Y2026.TestDay02
         Y2026.TestDay03
+        Y2026.TestDay04
     build-depends: base ^>=4.21
                  , tasty
                  , tasty-hunit
