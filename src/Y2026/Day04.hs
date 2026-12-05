@@ -1,4 +1,4 @@
-module Y2026.Day04 where
+module Y2026.Day04 (runner) where
 
 import Control.Monad (replicateM)
 import Data.Either (lefts)
@@ -17,7 +17,7 @@ instance Parse Barcodes where
 instance Run Barcodes where
   rPart1 (Barcodes bs) = toInteger (sumShortestPrograms bs)
 
-data Color = Red | Orange | Yellow | Green | Blue | Violet deriving (Show, Eq, Enum, Ord)
+data Color = Red | Orange | Yellow | Green | Blue | Violet deriving (Show, Eq)
 
 data Unknown = Unknown deriving (Show, Eq)
 
@@ -38,30 +38,24 @@ newtype Barcode = Barcode [BarcodeEntry] deriving (Show, Eq)
 instance Parse Barcode where
   tryParse input = Barcode <$> traverse fromChar input
 
-instructions :: [Color] -> [Color]
-instructions cs = cs ++ instructions cs
-
 matchesInstructions :: [BarcodeEntry] -> [Color] -> Bool
-matchesInstructions bs cs = all isMatch [(b, c) | (b, c) <- zip bs (instructions cs)]
+matchesInstructions bs cs = and (zipWith isMatch bs (cycle cs))
   where
-    isMatch (Left c1, c2) = c1 == c2
-    isMatch (Right _, _) = True
+    isMatch (Left c1) c2 = c1 == c2
+    isMatch (Right _) _ = True
 
 allColors :: [BarcodeEntry] -> [Color]
 allColors bs = nub (lefts bs)
 
-cyclesOfAnyLength :: (Ord a) => [a] -> [[a]]
-cyclesOfAnyLength [] = [[]]
-cyclesOfAnyLength xs = concatMap cyclesOfLength [length xs ..]
-  where
-    cyclesOfLength n = [s | s <- replicateM n xs, all (`elem` s) xs]
+programsUsing :: (Eq a) => [a] -> [[a]]
+programsUsing xs = [s | n <- [length xs ..], s <- replicateM n xs, all (`elem` s) xs]
 
 shortestProgram :: [BarcodeEntry] -> Int
-shortestProgram bs =
-  let c = allColors bs
-   in if null c
-        then 1
-        else length (head (dropWhile (not . matchesInstructions bs) (cyclesOfAnyLength c)))
+shortestProgram bs
+  | null colors = 1
+  | otherwise = length (head (filter (matchesInstructions bs) (programsUsing colors)))
+  where
+    colors = allColors bs
 
 sumShortestPrograms :: [Barcode] -> Int
 sumShortestPrograms bs = sum ([shortestProgram b | (Barcode b) <- bs])
