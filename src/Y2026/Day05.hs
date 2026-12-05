@@ -2,12 +2,13 @@
 
 module Y2026.Day05 where
 
+import Data.List (find)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Helpers.Digits (digits, digitsIn, fromDigits)
 import Helpers.Parse (Parse (tryParse))
 import Helpers.Regex (Regex, makeRegex, matchGroups)
-import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
+import Helpers.Runner (DayRunner, Run (rPart1, rPart2), mkRunner)
 
 runner :: DayRunner
 runner = mkRunner @Buttons
@@ -19,6 +20,7 @@ instance Parse Buttons where
 
 instance Run Buttons where
   rPart1 (Buttons bs) = sum (reachableNPresses 3 bs)
+  rPart2 (Buttons bs) = sum (allReachable bs)
 
 data Button = Append Integer | Mul Integer | Div Integer | Map Integer Integer | Oct | Bksp deriving (Show, Eq)
 
@@ -47,7 +49,21 @@ press (Map a b) x = fromDigits (concatMap (\y -> if y == a then digits b else [y
 press Oct x = fromDigits (digitsIn 8 x)
 press Bksp x = x `div` 10
 
+pressMax :: Button -> Integer -> Integer
+pressMax b x
+  | p > 9999 = x
+  | otherwise = p
+  where
+    p = press b x
+
 reachableNPresses :: Int -> [Button] -> Set Integer
 reachableNPresses n bs = iterate step (Set.singleton 0) !! n
   where
     step xs = Set.fromList [press b x | x <- Set.toList xs, b <- bs]
+
+allReachable :: [Button] -> [Integer]
+allReachable bs = case find (\(_, n) -> null n) (iterate step (Set.empty, Set.singleton 0)) of
+  Just (s, _) -> Set.toList s
+  Nothing -> error "Unreachable: will always hit a limit"
+  where
+    step (seen, next) = let nSeen = Set.union seen next in (nSeen, Set.difference (Set.fromList [pressMax b x | x <- Set.toList next, b <- bs]) nSeen)
