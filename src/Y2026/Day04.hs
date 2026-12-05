@@ -1,7 +1,9 @@
 module Y2026.Day04 (runner) where
 
-import Data.List (find, nub)
-import Data.Map
+import Control.Monad (foldM)
+import qualified Data.IntMap as IntMap
+import Data.List (find)
+import Data.Maybe (isJust)
 import Helpers.Parse (Parse (tryParse))
 import Helpers.Runner (DayRunner, Run (rPart1, rPart2), mkRunner)
 
@@ -39,20 +41,13 @@ newtype Barcode = Barcode [BarcodeEntry] deriving (Show, Eq)
 instance Parse Barcode where
   tryParse input = Barcode <$> traverse fromChar input
 
-allColors :: [BarcodeEntry] -> [Color]
-allColors bs = nub [c | Known c <- bs]
-
-allMatch :: (Eq a) => [a] -> Bool
-allMatch [] = True
-allMatch (x : xs) = all (== x) xs
-
-groupNthEntries :: Int -> [a] -> Map Int [a]
-groupNthEntries n xs = fromListWith (++) [(i, [x]) | (i, x) <- zip [j `mod` n | j <- [0 ..]] xs]
-
 hasProgramOfLength :: Int -> [BarcodeEntry] -> Bool
-hasProgramOfLength n bs = all allColorsMatch (elems (groupNthEntries n bs))
+hasProgramOfLength n bs = isJust (foldM step IntMap.empty (zip (cycle [0 .. n - 1]) bs))
   where
-    allColorsMatch cs = allMatch (allColors cs)
+    step seen (i, Known c) = case IntMap.lookup i seen of
+      Just c' | c' /= c -> Nothing
+      _ -> Just (IntMap.insert i c seen)
+    step seen (_, Unknown) = Just seen
 
 shortestProgram :: [BarcodeEntry] -> Int
 shortestProgram bs = case find (`hasProgramOfLength` bs) [1 ..] of
