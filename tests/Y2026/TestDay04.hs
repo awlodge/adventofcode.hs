@@ -1,12 +1,14 @@
 module Y2026.TestDay04 (tests) where
 
-import Y2026.TestRunner (DayTestCase (DayTestCase), Part (Part1), TestTree, dayTestGroup)
+import Y2026.TestRunner (DayTestCase (DayTestCase), Part (Part1, Part2), TestTree, dayTestGroup)
 
 tests :: TestTree
 tests =
   dayTestGroup
     4
-    [DayTestCase Part1 testBarcodes 16]
+    [ DayTestCase Part1 testBarcodes 16,
+      DayTestCase Part2 testBarcodesPart2 16
+    ]
 
 testBarcodes :: String
 testBarcodes =
@@ -17,4 +19,23 @@ testBarcodes =
   ??bg?v??
   ??b?????
   ???
+  """
+
+testBarcodesPart2 :: String
+testBarcodesPart2 =
+  """
+  rro??
+  ?g
+  ?g???
+  ??r?????
+  ??g?
+  ??
+  yy?v?o
+  ???v
+  b?g??
+  ?y??v?or
+  ????r?o
+  ??
+  ?????
+  ?r??v?r
   """

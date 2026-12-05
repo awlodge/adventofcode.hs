@@ -1,20 +1,24 @@
 module Y2026.Day04 (runner) where
 
-import Control.Monad (replicateM)
 import Data.List (find, nub)
+import Data.Map
 import Helpers.Parse (Parse (tryParse))
-import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
+import Helpers.Runner (DayRunner, Run (rPart1, rPart2), mkRunner)
 
 runner :: DayRunner
 runner = mkRunner @Barcodes
 
-newtype Barcodes = Barcodes [Barcode] deriving (Show, Eq)
+data Barcodes = Barcodes [Barcode] Barcode deriving (Show, Eq)
 
 instance Parse Barcodes where
-  tryParse input = Barcodes <$> traverse tryParse (lines input)
+  tryParse input =
+    Barcodes
+      <$> traverse tryParse (lines input)
+      <*> tryParse (concat (lines input))
 
 instance Run Barcodes where
-  rPart1 (Barcodes bs) = toInteger (sumShortestPrograms bs)
+  rPart1 (Barcodes bs _) = toInteger (sumShortestPrograms bs)
+  rPart2 (Barcodes _ (Barcode b)) = toInteger (shortestProgram b)
 
 data Color = Red | Orange | Yellow | Green | Blue | Violet deriving (Show, Eq)
 
@@ -35,26 +39,25 @@ newtype Barcode = Barcode [BarcodeEntry] deriving (Show, Eq)
 instance Parse Barcode where
   tryParse input = Barcode <$> traverse fromChar input
 
-matchesInstructions :: [BarcodeEntry] -> [Color] -> Bool
-matchesInstructions bs cs = and (zipWith isMatch bs (cycle cs))
-  where
-    isMatch (Known c1) c2 = c1 == c2
-    isMatch Unknown _ = True
-
 allColors :: [BarcodeEntry] -> [Color]
 allColors bs = nub [c | Known c <- bs]
 
-programsUsing :: (Eq a) => [a] -> [[a]]
-programsUsing xs = [s | n <- [length xs ..], s <- replicateM n xs, all (`elem` s) xs]
+allMatch :: (Eq a) => [a] -> Bool
+allMatch [] = True
+allMatch (x : xs) = all (== x) xs
+
+groupNthEntries :: Int -> [a] -> Map Int [a]
+groupNthEntries n xs = fromListWith (++) [(i, [x]) | (i, x) <- zip [j `mod` n | j <- [0 ..]] xs]
+
+hasProgramOfLength :: Int -> [BarcodeEntry] -> Bool
+hasProgramOfLength n bs = all allColorsMatch (elems (groupNthEntries n bs))
+  where
+    allColorsMatch cs = allMatch (allColors cs)
 
 shortestProgram :: [BarcodeEntry] -> Int
-shortestProgram bs
-  | null colors = 1
-  | otherwise = case find (matchesInstructions bs) (programsUsing colors) of
-      Just p -> length p
-      Nothing -> error "unreachable: programsUsing is infinite"
-  where
-    colors = allColors bs
+shortestProgram bs = case find (`hasProgramOfLength` bs) [1 ..] of
+  Just n -> n
+  Nothing -> error "unreachable: programsUsing is infinite"
 
 sumShortestPrograms :: [Barcode] -> Int
-sumShortestPrograms bs = sum ([shortestProgram b | (Barcode b) <- bs])
+sumShortestPrograms bs = sum [shortestProgram b | (Barcode b) <- bs]
