@@ -1,8 +1,7 @@
 module Y2026.Day04 (runner) where
 
 import Control.Monad (replicateM)
-import Data.Either (lefts)
-import Data.List (nub)
+import Data.List (find, nub)
 import Helpers.Parse (Parse (tryParse))
 import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
 
@@ -19,18 +18,16 @@ instance Run Barcodes where
 
 data Color = Red | Orange | Yellow | Green | Blue | Violet deriving (Show, Eq)
 
-data Unknown = Unknown deriving (Show, Eq)
-
-type BarcodeEntry = Either Color Unknown
+data BarcodeEntry = Known Color | Unknown deriving (Show, Eq)
 
 fromChar :: Char -> Maybe BarcodeEntry
-fromChar 'r' = Just (Left Red)
-fromChar 'o' = Just (Left Orange)
-fromChar 'y' = Just (Left Yellow)
-fromChar 'g' = Just (Left Green)
-fromChar 'b' = Just (Left Blue)
-fromChar 'v' = Just (Left Violet)
-fromChar '?' = Just (Right Unknown)
+fromChar 'r' = Just (Known Red)
+fromChar 'o' = Just (Known Orange)
+fromChar 'y' = Just (Known Yellow)
+fromChar 'g' = Just (Known Green)
+fromChar 'b' = Just (Known Blue)
+fromChar 'v' = Just (Known Violet)
+fromChar '?' = Just Unknown
 fromChar _ = Nothing
 
 newtype Barcode = Barcode [BarcodeEntry] deriving (Show, Eq)
@@ -41,11 +38,11 @@ instance Parse Barcode where
 matchesInstructions :: [BarcodeEntry] -> [Color] -> Bool
 matchesInstructions bs cs = and (zipWith isMatch bs (cycle cs))
   where
-    isMatch (Left c1) c2 = c1 == c2
-    isMatch (Right _) _ = True
+    isMatch (Known c1) c2 = c1 == c2
+    isMatch Unknown _ = True
 
 allColors :: [BarcodeEntry] -> [Color]
-allColors bs = nub (lefts bs)
+allColors bs = nub [c | Known c <- bs]
 
 programsUsing :: (Eq a) => [a] -> [[a]]
 programsUsing xs = [s | n <- [length xs ..], s <- replicateM n xs, all (`elem` s) xs]
@@ -53,7 +50,9 @@ programsUsing xs = [s | n <- [length xs ..], s <- replicateM n xs, all (`elem` s
 shortestProgram :: [BarcodeEntry] -> Int
 shortestProgram bs
   | null colors = 1
-  | otherwise = length (head (filter (matchesInstructions bs) (programsUsing colors)))
+  | otherwise = case find (matchesInstructions bs) (programsUsing colors) of
+      Just p -> length p
+      Nothing -> error "unreachable: programsUsing is infinite"
   where
     colors = allColors bs
 
