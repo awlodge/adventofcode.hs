@@ -1,8 +1,7 @@
 {-# LANGUAGE ViewPatterns #-}
 
-module Y2026.Day05 where
+module Y2026.Day05 (runner) where
 
-import Data.List (find)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Helpers.Digits (digits, digitsIn, fromDigits)
@@ -49,21 +48,19 @@ press (Map a b) x = fromDigits (concatMap (\y -> if y == a then digits b else [y
 press Oct x = fromDigits (digitsIn 8 x)
 press Bksp x = x `div` 10
 
-pressMax :: Button -> Integer -> Integer
-pressMax b x
-  | p > 9999 = x
-  | otherwise = p
-  where
-    p = press b x
+pressAll :: [Button] -> Set Integer -> Set Integer
+pressAll bs xs = Set.unions [Set.map (press b) xs | b <- bs]
 
 reachableNPresses :: Int -> [Button] -> Set Integer
-reachableNPresses n bs = iterate step (Set.singleton 0) !! n
-  where
-    step xs = Set.fromList [press b x | x <- Set.toList xs, b <- bs]
+reachableNPresses n bs = iterate (pressAll bs) (Set.singleton 0) !! n
 
-allReachable :: [Button] -> [Integer]
-allReachable bs = case find (\(_, n) -> null n) (iterate step (Set.empty, Set.singleton 0)) of
-  Just (s, _) -> Set.toList s
-  Nothing -> error "Unreachable: will always hit a limit"
+displayLimit :: Integer
+displayLimit = 9999
+
+allReachable :: [Button] -> Set Integer
+allReachable bs = fst (until (Set.null . snd) step (Set.empty, Set.singleton 0))
   where
-    step (seen, next) = let nSeen = Set.union seen next in (nSeen, Set.difference (Set.fromList [pressMax b x | x <- Set.toList next, b <- bs]) nSeen)
+    step (seen, frontier) =
+      let seen' = Set.union seen frontier
+          next = Set.filter (<= displayLimit) (pressAll bs frontier)
+       in (seen', next `Set.difference` seen')
