@@ -1,8 +1,6 @@
-module Helpers.Regex (isMatch, Regex, makeRegex) where
+module Helpers.Regex (matchGroups, Regex, makeRegex) where
 
-import Text.Regex.TDFA (Regex, makeRegex, match)
+import Text.Regex.TDFA (Regex, makeRegex, matchM)
 
-isMatch :: Regex -> String -> Maybe [String]
-isMatch r s = case match r s :: (String, String, String, [String]) of
-  (_, "", _, _) -> Nothing
-  (_, _, _, sm) -> Just sm
+matchGroups :: Regex -> String -> Maybe [String]
+matchGroups r s = (\(_, _, _, groups) -> groups) <$> (matchM r s :: Maybe (String, String, String, [String]))

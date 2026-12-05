@@ -2,13 +2,11 @@
 
 module Y2026.Day05 where
 
-import Control.Monad (replicateM)
-import Data.List (nub)
-import Helpers.Digits (digits, fromDigits)
+import Data.Set (Set, fromList, singleton, toList)
+import Helpers.Digits (digits, digitsIn, fromDigits)
 import Helpers.Parse (Parse (tryParse))
-import Helpers.Regex (Regex, isMatch, makeRegex)
+import Helpers.Regex (Regex, makeRegex, matchGroups)
 import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
-import Numeric (showOct)
 
 runner :: DayRunner
 runner = mkRunner @Buttons
@@ -19,17 +17,17 @@ instance Parse Buttons where
   tryParse input = Buttons <$> traverse tryParse (words input)
 
 instance Run Buttons where
-  rPart1 (Buttons bs) = (sum . resultsNPresses 3) bs
+  rPart1 (Buttons bs) = sum (reachableNPresses 3 bs)
 
 data Button = Append Integer | Mul Integer | Div Integer | Map Integer Integer | Oct | Bksp deriving (Show, Eq)
 
 instance Parse Button where
-  tryParse (isMatch rAppend -> Just [x]) = Just (Append (read x))
-  tryParse (isMatch rMul -> Just [x]) = Just (Mul (read x))
-  tryParse (isMatch rDiv -> Just [x]) = Just (Div (read x))
-  tryParse (isMatch rMap -> Just [x, y]) = Just (Map (read x) (read y))
-  tryParse (isMatch rOct -> Just []) = Just Oct
-  tryParse (isMatch rBksp -> Just []) = Just Bksp
+  tryParse (matchGroups rAppend -> Just [x]) = Just (Append (read x))
+  tryParse (matchGroups rMul -> Just [x]) = Just (Mul (read x))
+  tryParse (matchGroups rDiv -> Just [x]) = Just (Div (read x))
+  tryParse (matchGroups rMap -> Just [x, y]) = Just (Map (read x) (read y))
+  tryParse (matchGroups rOct -> Just []) = Just Oct
+  tryParse (matchGroups rBksp -> Just []) = Just Bksp
   tryParse _ = Nothing
 
 rAppend, rMul, rDiv, rMap, rOct, rBksp :: Regex
@@ -44,12 +42,14 @@ press :: Button -> Integer -> Integer
 press (Append n) x = fromDigits (digits n ++ digits x)
 press (Mul n) x = n * x
 press (Div n) x = x `div` n
-press (Map a b) x = fromDigits (map (\y -> if y == a then b else y) (digits x))
-press Oct x = read (showOct x "")
+press (Map a b) x = fromDigits (concatMap (\y -> if y == a then digits b else [y]) (digits x))
+press Oct x = fromDigits (digitsIn 8 x)
 press Bksp x = x `div` 10
 
 pressSeq :: [Button] -> Integer
 pressSeq = foldr press 0
 
-resultsNPresses :: Int -> [Button] -> [Integer]
-resultsNPresses n bs = nub (map pressSeq (replicateM n bs))
+reachableNPresses :: Int -> [Button] -> Set Integer
+reachableNPresses n bs = iterate step (singleton 0) !! n
+  where
+    step xs = fromList [press b x | x <- toList xs, b <- bs]
