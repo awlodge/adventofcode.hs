@@ -15,4 +15,4 @@ main :: IO ()
 main = do
   (day, part) <- parseArgs <$> getArgs
   inputData <- readInput inputDir day
-  print (run day part inputData)
+  putStrLn (run day part inputData)
