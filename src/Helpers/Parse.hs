@@ -81,4 +81,4 @@ sepWords :: Parser a -> Parser [a]
 sepWords p = p `sepBy` some (satisfy isSpace)
 
 sepLines :: Parser a -> Parser [a]
-sepLines p = p `sepBy` some (char '\n')
+sepLines p = p `sepBy` char '\n'
