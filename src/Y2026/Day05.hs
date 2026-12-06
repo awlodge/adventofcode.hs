@@ -1,12 +1,10 @@
-{-# LANGUAGE ViewPatterns #-}
-
 module Y2026.Day05 (runner) where
 
+import Control.Applicative ((<|>))
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Helpers.Digits (digits, digitsIn, fromDigits)
-import Helpers.Parse (Parse (tryParse))
-import Helpers.Regex (Regex, makeRegex, matchGroups)
+import Helpers.Parse (Parse (parser, tryParse), char, string)
 import Helpers.Runner (DayRunner, Run (rPart1, rPart2), mkRunner)
 
 runner :: DayRunner
@@ -24,21 +22,15 @@ instance Run Buttons where
 data Button = Append Integer | Mul Integer | Div Integer | Map Integer Integer | Oct | Bksp deriving (Show, Eq)
 
 instance Parse Button where
-  tryParse (matchGroups rAppend -> Just [x]) = Just (Append (read x))
-  tryParse (matchGroups rMul -> Just [x]) = Just (Mul (read x))
-  tryParse (matchGroups rDiv -> Just [x]) = Just (Div (read x))
-  tryParse (matchGroups rMap -> Just [x, y]) = Just (Map (read x) (read y))
-  tryParse (matchGroups rOct -> Just []) = Just Oct
-  tryParse (matchGroups rBksp -> Just []) = Just Bksp
-  tryParse _ = Nothing
-
-rAppend, rMul, rDiv, rMap, rOct, rBksp :: Regex
-rAppend = makeRegex "^\\[([0-9]+)\\]$"
-rMul = makeRegex "^\\[\\*([0-9]+)\\]$"
-rDiv = makeRegex "^\\[/([0-9]+)\\]$"
-rMap = makeRegex "^\\[([0-9]+)->([0-9]+)\\]$"
-rOct = makeRegex "^\\[oct]$"
-rBksp = makeRegex "^\\[bksp]$"
+  parser = char '[' *> body <* char ']'
+    where
+      body =
+        Map <$> parser <* string "->" <*> parser
+          <|> Append <$> parser
+          <|> Mul <$> (char '*' *> parser)
+          <|> Div <$> (char '/' *> parser)
+          <|> Oct <$ string "oct"
+          <|> Bksp <$ string "bksp"
 
 press :: Button -> Integer -> Integer
 press (Append n) x = fromDigits (digits n ++ digits x)
