@@ -3,6 +3,7 @@
 module Y2026.Day06 where
 
 import Data.Maybe (fromMaybe, listToMaybe)
+import qualified Data.Set as Set
 import Helpers.Graph (Graph, edgeCount, fromList, nodes, remove, shortestPath, size)
 import Helpers.Grid (Point (Point))
 import Helpers.Parse (Parse (parser), char, sepBy, sepLines)
@@ -42,16 +43,14 @@ findCentre g = listToMaybe (nodes (until ((<= 1) . size) removeOuterEdge g))
 data Beacon = Beacon Point Int
 
 triangulate :: Beacon -> Beacon -> Beacon -> Point
-triangulate (Beacon (Point ax ay) a) (Beacon (Point bx by) b) (Beacon (Point cx cy) c) =
-  let ua = ax + ay
-      va = ax - ay
-      ub = bx + by
-      vb = bx - by
-      uc = cx + cy
-      vc = cx - cy
-      up = minimum [ua + a, ub + b, uc + c]
-      vp = minimum [va + a, vb + b, vc + c]
-   in Point ((up + vp) `div` 2) ((up - vp) `div` 2)
+triangulate (Beacon pa a) (Beacon pb b) (Beacon pc c) =
+  let as = diamond pa a
+      bs = diamond pb b
+      cs = diamond pc c
+      candidates = Set.intersection (Set.intersection as bs) cs
+   in fromMaybe (error "Not found") (Set.lookupMin candidates)
+  where
+    diamond (Point x y) d = Set.fromList ([Point (x + x') (y + d - x') | x' <- [-d .. d]] ++ [Point (x + x') (y + d + x') | x' <- [-d .. d]])
 
 findPoint :: IntegerGraph -> ((Integer, Point), (Integer, Point), (Integer, Point)) -> Integer -> Point
 findPoint g (a, b, c) n = triangulate (toBeacon a) (toBeacon b) (toBeacon c)
