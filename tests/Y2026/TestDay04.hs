@@ -1,13 +1,13 @@
 module Y2026.TestDay04 (tests) where
 
-import Y2026.TestRunner (DayTestCase (DayTestCase), Part (Part1, Part2), TestTree, dayTestGroup)
+import Y2026.TestRunner (Part (Part1, Part2), TestTree, dayTestGroup, int)
 
 tests :: TestTree
 tests =
   dayTestGroup
     4
-    [ DayTestCase Part1 testBarcodes (16 :: Integer),
-      DayTestCase Part2 testBarcodesPart2 (16 :: Integer)
+    [ int Part1 testBarcodes 16,
+      int Part2 testBarcodesPart2 16
     ]
 
 testBarcodes :: String

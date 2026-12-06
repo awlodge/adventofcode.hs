@@ -1,30 +1,30 @@
 module Y2026.TestDay03 (tests) where
 
 import Test.Tasty (TestTree)
-import Y2026.TestRunner (DayTestCase (DayTestCase), Part (..), dayTestGroup)
+import Y2026.TestRunner (Part (..), dayTestGroup, int)
 
 tests :: TestTree
 tests =
   dayTestGroup
     3
-    [ DayTestCase Part1 testGrid1 (1 :: Integer),
-      DayTestCase Part1 testGrid2 (1 :: Integer),
-      DayTestCase Part1 testGrid3 (1 :: Integer),
-      DayTestCase Part1 testGrid4 (1 :: Integer),
-      DayTestCase Part1 testGrid5 (2 :: Integer),
-      DayTestCase Part1 testGrid6 (2 :: Integer),
-      DayTestCase Part1 testGrid7 (2 :: Integer),
-      DayTestCase Part1 testGrid8 (2 :: Integer),
-      DayTestCase Part1 testGrid9 (5 :: Integer),
-      DayTestCase Part1 testGrid10 (30 :: Integer),
-      DayTestCase Part2 testGrid1 (1 :: Integer),
-      DayTestCase Part2 testGrid11 (1 :: Integer),
-      DayTestCase Part2 testGrid12 (1 :: Integer),
-      DayTestCase Part2 testGrid13 (1 :: Integer),
-      DayTestCase Part2 testGrid14 (6 :: Integer),
-      DayTestCase Part2 testGrid15 (6 :: Integer),
-      DayTestCase Part2 testGrid16 (5 :: Integer),
-      DayTestCase Part2 testGrid17 (196 :: Integer)
+    [ int Part1 testGrid1 1,
+      int Part1 testGrid2 1,
+      int Part1 testGrid3 1,
+      int Part1 testGrid4 1,
+      int Part1 testGrid5 2,
+      int Part1 testGrid6 2,
+      int Part1 testGrid7 2,
+      int Part1 testGrid8 2,
+      int Part1 testGrid9 5,
+      int Part1 testGrid10 30,
+      int Part2 testGrid1 1,
+      int Part2 testGrid11 1,
+      int Part2 testGrid12 1,
+      int Part2 testGrid13 1,
+      int Part2 testGrid14 6,
+      int Part2 testGrid15 6,
+      int Part2 testGrid16 5,
+      int Part2 testGrid17 196
     ]
 
 testGrid1 :: String

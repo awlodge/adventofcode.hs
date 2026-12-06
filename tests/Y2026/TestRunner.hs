@@ -1,6 +1,6 @@
 {-# LANGUAGE ExistentialQuantification #-}
 
-module Y2026.TestRunner (Part (..), TestTree, DayTestCase (..), dayTestGroup) where
+module Y2026.TestRunner (Part (..), TestTree, DayTestCase (..), dayTestGroup, int) where
 
 import Helpers.Display (Display, display)
 import Helpers.Runner (Day, Part (..), run)
@@ -22,6 +22,9 @@ dayTestGroup :: Int -> [DayTestCase] -> TestTree
 dayTestGroup n cases =
   let day = Y2026.dayFromInt n
    in testGroup (show day) (map (testRunner day) cases)
+
+int :: Part -> String -> Integer -> DayTestCase
+int = DayTestCase
 
 testRunner :: Day -> DayTestCase -> TestTree
 testRunner day (DayTestCase part input expected) =
