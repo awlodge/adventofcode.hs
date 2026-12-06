@@ -1,44 +1,41 @@
-module Helpers.Graph (Graph, fromList, nodes, edges, edgeCount, remove) where
+module Helpers.Graph (Graph, fromList, size, nodes, edges, edgeCount, remove) where
 
-import qualified Data.Map
-import Data.Map.Strict (Map, adjust, empty, insertWithKey, keys, (!), (!?))
+import Data.Map.Strict (Map)
+import qualified Data.Map.Strict as Map
 import Data.Set (Set)
-import qualified Data.Set
+import qualified Data.Set as Set
 
 type SetMap a = Map a (Set a)
 
-newtype (Ord a) => Graph a = Graph (SetMap a) deriving (Show, Eq)
+newtype Graph a = Graph (SetMap a) deriving (Show, Eq)
 
 insert :: (Ord a) => a -> [a] -> Map a (Set a) -> SetMap a
-insert node es g = foldl' (pushNode node) g es
-  where
-    pushNode n g' e = addEdge n e g'
+insert node es g = foldr (addEdge node) (Map.insertWith Set.union node Set.empty g) es
 
 addEdge :: (Ord a) => a -> a -> SetMap a -> SetMap a
-addEdge e1 e2 = insertWithKey updateEdge e2 (Data.Set.singleton e1) . insertWithKey updateEdge e1 (Data.Set.singleton e2)
+addEdge e1 e2 = insertEdge e2 e1 . insertEdge e1 e2
   where
-    updateEdge _ as bs = as `Data.Set.union` bs
-
-fromListInner :: (Ord a) => [(a, [a])] -> SetMap a
-fromListInner [] = empty
-fromListInner ((n, es) : xs) = insert n es (fromListInner xs)
+    insertEdge a b = Map.insertWith Set.union a (Set.singleton b)
 
 fromList :: (Ord a) => [(a, [a])] -> Graph a
-fromList x = Graph (fromListInner x)
+fromList = Graph . foldr (uncurry insert) Map.empty
 
-nodes :: (Ord a) => Graph a -> [a]
-nodes (Graph g) = keys g
+size :: Graph a -> Int
+size (Graph g) = Map.size g
+
+nodes :: Graph a -> [a]
+nodes (Graph g) = Map.keys g
 
 edges :: (Ord a) => Graph a -> a -> Maybe (Set a)
-edges (Graph g) n = g !? n
+edges (Graph g) n = g Map.!? n
 
 edgeCount :: (Ord a) => Graph a -> a -> Int
-edgeCount g n = maybe 0 length (edges g n)
+edgeCount g n = maybe 0 Set.size (edges g n)
 
 removeInner :: (Ord a) => SetMap a -> a -> SetMap a
-removeInner g node = Data.Map.delete node (foldl' removeEdge g (g ! node))
+removeInner g node = Map.delete node (foldl' removeEdge g (Map.findWithDefault Set.empty node g))
   where
-    removeEdge g' e = adjust (Data.Set.delete node) e g'
+    removeEdge g' e = Map.adjust (Set.delete node) e g'
 
 remove :: (Ord a) => Graph a -> a -> Graph a
 remove (Graph g) node = Graph (removeInner g node)
