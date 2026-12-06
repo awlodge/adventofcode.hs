@@ -68,6 +68,7 @@ library
         Helpers.Parse
         Helpers.Runner
         Y2026
+        Y2026.Day06
 
     other-modules:
         Y2026.Day01
@@ -75,7 +76,6 @@ library
         Y2026.Day03
         Y2026.Day04
         Y2026.Day05
-        Y2026.Day06
 
     -- LANGUAGE extensions used by modules in this package.
     default-extensions: TypeApplications

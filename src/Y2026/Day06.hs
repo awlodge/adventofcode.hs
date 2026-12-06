@@ -2,10 +2,11 @@
 
 module Y2026.Day06 where
 
+import Data.Function (on)
+import Data.List (find, minimumBy)
 import Data.Maybe (fromMaybe, listToMaybe)
-import qualified Data.Set as Set
 import Helpers.Graph (Graph, edgeCount, fromList, nodes, remove, shortestPath, size)
-import Helpers.Grid (Point (Point))
+import Helpers.Grid (Point (Point), (<+>), (<->))
 import Helpers.Parse (Parse (parser), char, sepBy, sepLines)
 import Helpers.Runner (DayRunner, Run (Answer2, rPart1, rPart2), mkRunner)
 
@@ -40,22 +41,51 @@ removeOuterEdge g =
 findCentre :: IntegerGraph -> Maybe Integer
 findCentre g = listToMaybe (nodes (until ((<= 1) . size) removeOuterEdge g))
 
-data Beacon = Beacon Point Int
-
-triangulate :: Beacon -> Beacon -> Beacon -> Point
-triangulate (Beacon pa a) (Beacon pb b) (Beacon pc c) =
-  let as = diamond pa a
-      bs = diamond pb b
-      cs = diamond pc c
-      candidates = Set.intersection (Set.intersection as bs) cs
-   in fromMaybe (error "Not found") (Set.lookupMin candidates)
-  where
-    diamond (Point x y) d = Set.fromList ([Point (x + x') (y + d - x') | x' <- [-d .. d]] ++ [Point (x + x') (y + d + x') | x' <- [-d .. d]])
-
 findPoint :: IntegerGraph -> ((Integer, Point), (Integer, Point), (Integer, Point)) -> Integer -> Point
-findPoint g (a, b, c) n = triangulate (toBeacon a) (toBeacon b) (toBeacon c)
+findPoint g (a, b, c) n =
+  let base = findBase g
+      t = findTransformation g base (a, b, c)
+      p = coordinatesInBase g base n
+   in t p
+
+data CoordinateBase = CoordinateBase Integer Integer Int deriving (Show, Eq)
+
+coordinatesInBase :: IntegerGraph -> CoordinateBase -> Integer -> Point
+coordinatesInBase g (CoordinateBase base corner width) target =
+  let distFromBase = fromIntegral (shortestPath g base target)
+      distFromCorner = fromIntegral (shortestPath g corner target)
+   in Point ((width + distFromBase - distFromCorner) `div` 2) ((distFromBase + distFromCorner - width) `div` 2)
+
+corners :: IntegerGraph -> [Integer]
+corners g = filter (\n -> edgeCount g n == 2) (nodes g)
+
+findBase :: IntegerGraph -> CoordinateBase
+findBase g =
+  let (base : cs) = corners g
+      (corner, width) = minimumBy (compare `on` snd) (map (\c -> (c, fromIntegral (shortestPath g base c))) cs)
+   in CoordinateBase base corner width
+
+transformations :: [Point -> Point]
+transformations =
+  [ id,
+    \(Point x y) -> Point (-x) y,
+    \(Point x y) -> Point x (-y),
+    \(Point x y) -> Point (-x) (-y),
+    \(Point x y) -> Point y x,
+    \(Point x y) -> Point (-y) x,
+    \(Point x y) -> Point y (-x),
+    \(Point x y) -> Point (-y) (-x)
+  ]
+
+findTransformation :: IntegerGraph -> CoordinateBase -> ((Integer, Point), (Integer, Point), (Integer, Point)) -> (Point -> Point)
+findTransformation g base ((na, pa), (nb, pb), (nc, pc)) = f (fromMaybe (error "No valid transformation") (find testTransformation transformations))
   where
-    toBeacon (node, pt) = Beacon pt (fromIntegral (shortestPath g n node))
+    pa' = coordinatesInBase g base na
+    pb' = coordinatesInBase g base nb
+    pc' = coordinatesInBase g base nc
+    tr t = pa <-> t pa'
+    f t p = t p <+> tr t
+    testTransformation t = (f t pb' == pb) && (f t pc' == pc)
 
 inputStartPoints :: ((Integer, Point), (Integer, Point), (Integer, Point))
 inputStartPoints = ((1, Point 47 30), (2, Point 29 59), (3, Point 56 35))
