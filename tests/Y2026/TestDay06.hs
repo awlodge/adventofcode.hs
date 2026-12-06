@@ -1,4 +1,4 @@
-module Y2026.TestDay06 (tests) where
+module Y2026.TestDay06 (tests, testInput) where
 
 import Y2026.TestRunner (DayTestCase (DayTestCase), Part (Part1), TestTree, dayTestGroup)
 
@@ -6,7 +6,7 @@ tests :: TestTree
 tests =
   dayTestGroup
     6
-    [DayTestCase Part1 testInput 6]
+    [DayTestCase Part1 testInput (6 :: Integer)]
 
 testInput :: String
 testInput =

@@ -6,8 +6,8 @@ tests :: TestTree
 tests =
   dayTestGroup
     4
-    [ DayTestCase Part1 testBarcodes 16,
-      DayTestCase Part2 testBarcodesPart2 16
+    [ DayTestCase Part1 testBarcodes (16 :: Integer),
+      DayTestCase Part2 testBarcodesPart2 (16 :: Integer)
     ]
 
 testBarcodes :: String

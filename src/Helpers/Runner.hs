@@ -1,6 +1,9 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE FlexibleContexts #-}
+{-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE TypeFamilies #-}
 
 module Helpers.Runner
   ( Run (..),
@@ -17,10 +20,11 @@ module Helpers.Runner
 where
 
 import Data.Ix (inRange)
+import Helpers.Display (Display (display))
 import Helpers.Parse (Parse, parse)
 import Text.Printf (printf)
 
-type Runner = String -> Integer
+type Runner = String -> String
 
 data Part = Part1 | Part2 deriving (Eq, Show, Enum)
 
@@ -30,9 +34,14 @@ partFromInt 2 = Part2
 partFromInt x = error ("Invalid part: " ++ show x)
 
 class (Parse a) => Run a where
-  rPart1 :: a -> Integer
+  type Answer1 a
+  type Answer1 a = Integer
+  type Answer2 a
+  type Answer2 a = Integer
+
+  rPart1 :: a -> Answer1 a
   rPart1 _ = error "Part 1 not implemented"
-  rPart2 :: a -> Integer
+  rPart2 :: a -> Answer2 a
   rPart2 _ = error "Part 2 not implemented"
 
 newtype DayRunner = DayRunner (Part -> Runner)
@@ -40,12 +49,12 @@ newtype DayRunner = DayRunner (Part -> Runner)
 dRun :: DayRunner -> Part -> Runner
 dRun (DayRunner f) = f
 
-mkRunner :: forall a. (Run a) => DayRunner
+mkRunner :: forall a. (Run a, Display (Answer1 a), Display (Answer2 a)) => DayRunner
 mkRunner =
   DayRunner
     ( \case
-        Part1 -> rPart1 . parse @a
-        Part2 -> rPart2 . parse @a
+        Part1 -> display . rPart1 . parse @a
+        Part2 -> display . rPart2 . parse @a
     )
 
 data Day = Day Int DayRunner

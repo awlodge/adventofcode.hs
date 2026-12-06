@@ -11,8 +11,8 @@ tests :: TestTree
 tests =
   dayTestGroup
     1
-    [ DayTestCase Part1 testInput 186276,
-      DayTestCase Part2 testInput 193050
+    [ DayTestCase Part1 testInput (186276 :: Integer),
+      DayTestCase Part2 testInput (193050 :: Integer)
     ]
 
 testInput :: String

@@ -7,24 +7,24 @@ tests :: TestTree
 tests =
   dayTestGroup
     3
-    [ DayTestCase Part1 testGrid1 1,
-      DayTestCase Part1 testGrid2 1,
-      DayTestCase Part1 testGrid3 1,
-      DayTestCase Part1 testGrid4 1,
-      DayTestCase Part1 testGrid5 2,
-      DayTestCase Part1 testGrid6 2,
-      DayTestCase Part1 testGrid7 2,
-      DayTestCase Part1 testGrid8 2,
-      DayTestCase Part1 testGrid9 5,
-      DayTestCase Part1 testGrid10 30,
-      DayTestCase Part2 testGrid1 1,
-      DayTestCase Part2 testGrid11 1,
-      DayTestCase Part2 testGrid12 1,
-      DayTestCase Part2 testGrid13 1,
-      DayTestCase Part2 testGrid14 6,
-      DayTestCase Part2 testGrid15 6,
-      DayTestCase Part2 testGrid16 5,
-      DayTestCase Part2 testGrid17 196
+    [ DayTestCase Part1 testGrid1 (1 :: Integer),
+      DayTestCase Part1 testGrid2 (1 :: Integer),
+      DayTestCase Part1 testGrid3 (1 :: Integer),
+      DayTestCase Part1 testGrid4 (1 :: Integer),
+      DayTestCase Part1 testGrid5 (2 :: Integer),
+      DayTestCase Part1 testGrid6 (2 :: Integer),
+      DayTestCase Part1 testGrid7 (2 :: Integer),
+      DayTestCase Part1 testGrid8 (2 :: Integer),
+      DayTestCase Part1 testGrid9 (5 :: Integer),
+      DayTestCase Part1 testGrid10 (30 :: Integer),
+      DayTestCase Part2 testGrid1 (1 :: Integer),
+      DayTestCase Part2 testGrid11 (1 :: Integer),
+      DayTestCase Part2 testGrid12 (1 :: Integer),
+      DayTestCase Part2 testGrid13 (1 :: Integer),
+      DayTestCase Part2 testGrid14 (6 :: Integer),
+      DayTestCase Part2 testGrid15 (6 :: Integer),
+      DayTestCase Part2 testGrid16 (5 :: Integer),
+      DayTestCase Part2 testGrid17 (196 :: Integer)
     ]
 
 testGrid1 :: String

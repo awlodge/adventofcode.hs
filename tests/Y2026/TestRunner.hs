@@ -1,5 +1,8 @@
+{-# LANGUAGE ExistentialQuantification #-}
+
 module Y2026.TestRunner (Part (..), TestTree, DayTestCase (..), dayTestGroup) where
 
+import Helpers.Display (Display, display)
 import Helpers.Runner (Day, Part (..), run)
 import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit (testCase, (@?=))
@@ -13,7 +16,7 @@ abbreviate n s
 testLabel :: Part -> String -> String
 testLabel part input = show part ++ " " ++ abbreviate 15 (show input)
 
-data DayTestCase = DayTestCase Part String Integer
+data DayTestCase = forall b. (Display b) => DayTestCase Part String b
 
 dayTestGroup :: Int -> [DayTestCase] -> TestTree
 dayTestGroup n cases =
@@ -22,4 +25,4 @@ dayTestGroup n cases =
 
 testRunner :: Day -> DayTestCase -> TestTree
 testRunner day (DayTestCase part input expected) =
-  testCase (testLabel part input) $ run day part input @?= expected
+  testCase (testLabel part input) $ run day part input @?= display expected

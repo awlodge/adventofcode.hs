@@ -1,9 +1,12 @@
-module Y2026.Day06 (runner) where
+{-# LANGUAGE TypeFamilies #-}
+
+module Y2026.Day06 where
 
 import Data.Maybe (fromMaybe, listToMaybe)
-import Helpers.Graph (Graph, edgeCount, fromList, nodes, remove, size)
+import Helpers.Graph (Graph, edgeCount, fromList, nodes, remove, shortestPath, size)
+import Helpers.Grid (Point (Point))
 import Helpers.Parse (Parse (parser), char, sepBy, sepLines)
-import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
+import Helpers.Runner (DayRunner, Run (Answer2, rPart1, rPart2), mkRunner)
 
 runner :: DayRunner
 runner = mkRunner @LightGrid

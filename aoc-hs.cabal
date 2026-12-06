@@ -62,6 +62,7 @@ library
     -- Modules included in this library.
     exposed-modules:
         Helpers.Digits
+        Helpers.Display
         Helpers.Graph
         Helpers.Grid
         Helpers.Parse

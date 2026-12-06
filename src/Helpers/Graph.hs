@@ -1,7 +1,10 @@
-module Helpers.Graph (Graph, fromList, size, nodes, edges, edgeCount, remove) where
+-- module Helpers.Graph (Graph, fromList, size, nodes, edges, edgeCount, remove, shortestPath) where
+module Helpers.Graph where
 
+import Data.List (minimumBy)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
+import Data.Ord (comparing)
 import Data.Set (Set)
 import qualified Data.Set as Set
 
@@ -39,3 +42,40 @@ removeInner g node = Map.delete node (foldl' removeEdge g (Map.findWithDefault S
 
 remove :: (Ord a) => Graph a -> a -> Graph a
 remove (Graph g) node = Graph (removeInner g node)
+
+data Distance = Dist Integer | Inf deriving (Show, Eq)
+
+dst :: Distance -> Integer
+dst (Dist a) = a
+dst Inf = error "Infinite!"
+
+instance Ord Distance where
+  compare Inf Inf = EQ
+  compare _ Inf = LT
+  compare Inf _ = GT
+  compare (Dist x) (Dist y) = compare x y
+
+instance Num Distance where
+  Inf + _ = Inf
+  _ + Inf = Inf
+  Dist x + Dist y = Dist (x + y)
+  Inf * _ = Inf
+  _ * Inf = Inf
+  Dist x * Dist y = Dist (x * y)
+  abs Inf = Inf
+  abs (Dist x) = Dist (abs x)
+  signum Inf = Inf
+  signum (Dist x) = Dist (signum x)
+  fromInteger = Dist
+  negate Inf = Inf
+  negate (Dist x) = Dist (negate x)
+
+shortestPath :: (Ord a) => Graph a -> a -> a -> Integer
+shortestPath (Graph g) x y =
+  let unvisited = Map.fromList [(n, Inf) | n <- Map.keys g, n /= x]
+   in dst (snd (fst (until (\c -> fst (fst c) == y) findCandidate ((x, Dist 0), unvisited))))
+  where
+    findCandidate ((curr, currDist), uv) =
+      let uv' = foldr (Map.adjustWithKey (\_ d -> min (currDist + Dist 1) d)) uv (g Map.! curr)
+          (curr', currDist') = minimumBy (comparing snd) (Map.toList uv')
+       in ((curr', currDist'), Map.delete curr' uv')
