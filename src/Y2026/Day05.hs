@@ -4,7 +4,7 @@ import Control.Applicative ((<|>))
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Helpers.Digits (digits, digitsIn, fromDigits)
-import Helpers.Parse (Parse (parser, tryParse), char, string)
+import Helpers.Parse (Parse (parser), char, sepWords, string)
 import Helpers.Runner (DayRunner, Run (rPart1, rPart2), mkRunner)
 
 runner :: DayRunner
@@ -13,7 +13,7 @@ runner = mkRunner @Buttons
 newtype Buttons = Buttons [Button] deriving (Show, Eq)
 
 instance Parse Buttons where
-  tryParse input = Buttons <$> traverse tryParse (words input)
+  parser = Buttons <$> sepWords parser
 
 instance Run Buttons where
   rPart1 (Buttons bs) = sum (reachableNPresses 3 bs)

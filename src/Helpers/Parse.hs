@@ -1,14 +1,28 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE TupleSections #-}
 
-module Helpers.Parse (Parse (..), parse, Parser (..), parseAll, char, digit, string) where
+module Helpers.Parse
+  ( Parse (..),
+    parse,
+    Parser (..),
+    parseAll,
+    satisfy,
+    char,
+    digit,
+    string,
+    sepBy,
+    sepWords,
+    sepLines,
+  )
+where
 
-import Control.Applicative (Alternative (empty, (<|>)), many)
+import Control.Applicative (Alternative (empty, some, (<|>)), many)
 import qualified Data.Bifunctor
-import Data.Char
-import Data.Maybe (fromMaybe, listToMaybe)
+import Data.Char (isDigit, isSpace)
+import Data.Maybe (fromMaybe)
 
 class Parse a where
+  {-# MINIMAL parser | tryParse #-}
   parser :: Parser a
   parser = Parser (fmap (,"") . tryParse)
   tryParse :: String -> Maybe a
@@ -55,7 +69,16 @@ digit :: Parser Char
 digit = satisfy isDigit
 
 instance Parse Integer where
-  parser = Parser (listToMaybe . reads)
+  parser = read <$> some digit
 
 string :: String -> Parser String
 string = traverse char
+
+sepBy :: Parser a -> Parser b -> Parser [a]
+sepBy p sep = ((:) <$> p <*> many (sep *> p)) <|> pure []
+
+sepWords :: Parser a -> Parser [a]
+sepWords p = p `sepBy` some (satisfy isSpace)
+
+sepLines :: Parser a -> Parser [a]
+sepLines p = p `sepBy` some (char '\n')
