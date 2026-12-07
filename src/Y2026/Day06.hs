@@ -62,7 +62,7 @@ corners g = filter (\n -> edgeCount g n == 2) (nodes g)
 findBase :: IntegerGraph -> CoordinateBase
 findBase g =
   let (base, cs) = case corners g of
-        [] -> error ("No corners in grid")
+        [] -> error "No corners in grid"
         (x : xs) -> (x, xs)
       (corner, width) = minimumBy (comparing snd) (map (\c -> (c, fromIntegral (shortestPath g base c))) cs)
    in CoordinateBase base corner width
