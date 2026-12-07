@@ -1,10 +1,10 @@
 {-# LANGUAGE TypeFamilies #-}
 
-module Y2026.Day06 where
+module Y2026.Day06 (runner, LightGrid (..), findPoint) where
 
-import Data.Function (on)
 import Data.List (find, minimumBy)
 import Data.Maybe (fromMaybe, listToMaybe)
+import Data.Ord (comparing)
 import Helpers.Graph (Graph, edgeCount, fromList, nodes, remove, shortestPath, size)
 import Helpers.Grid (Point (Point), (<+>), (<->))
 import Helpers.Parse (Parse (parser), char, sepBy, sepLines)
@@ -61,8 +61,10 @@ corners g = filter (\n -> edgeCount g n == 2) (nodes g)
 
 findBase :: IntegerGraph -> CoordinateBase
 findBase g =
-  let (base : cs) = corners g
-      (corner, width) = minimumBy (compare `on` snd) (map (\c -> (c, fromIntegral (shortestPath g base c))) cs)
+  let (base, cs) = case corners g of
+        [] -> error ("No corners in grid")
+        (x : xs) -> (x, xs)
+      (corner, width) = minimumBy (comparing snd) (map (\c -> (c, fromIntegral (shortestPath g base c))) cs)
    in CoordinateBase base corner width
 
 transformations :: [Point -> Point]
