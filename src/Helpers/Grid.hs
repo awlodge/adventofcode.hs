@@ -34,12 +34,15 @@ import Data.Array
     (!),
   )
 import Helpers.Display (Display (display))
-import Helpers.Parse (Parse (tryParse))
+import Helpers.Parse (Parse (parser, tryParse), char)
 
 data Point = Point Int Int deriving (Show, Eq, Ord, Ix)
 
 instance Display Point where
   display (Point x y) = show x ++ "," ++ show y
+
+instance Parse Point where
+  parser = Point <$> parser <* char ',' <*> parser
 
 (<+>) :: Point -> Point -> Point
 (Point x1 y1) <+> (Point x2 y2) = Point (x1 + x2) (y1 + y2)

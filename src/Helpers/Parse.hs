@@ -68,15 +68,16 @@ char c = satisfy (== c)
 digit :: Parser Char
 digit = satisfy isDigit
 
+signed :: (Read a, Num a) => Parser a
+signed = sign <*> (read <$> some digit)
+  where
+    sign = negate <$ char '-' <|> id <$ char '+' <|> pure id
+
 instance Parse Integer where
-  parser = sign <*> (read <$> some digit)
-    where
-      sign = negate <$ char '-' <|> pure id
+  parser = signed
 
 instance Parse Int where
-  parser = sign <*> (read <$> some digit)
-    where
-      sign = negate <$ char '-' <|> pure id
+  parser = signed
 
 string :: String -> Parser String
 string = traverse char
