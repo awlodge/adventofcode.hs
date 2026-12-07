@@ -69,6 +69,7 @@ library
         Helpers.Runner
         Y2026
         Y2026.Day06
+        Y2026.Day07
 
     other-modules:
         Y2026.Day01
@@ -118,6 +119,7 @@ test-suite tests
         Y2026.TestDay04
         Y2026.TestDay05
         Y2026.TestDay06
+        Y2026.TestDay07
     build-depends: base ^>=4.21
                  , tasty
                  , tasty-hunit

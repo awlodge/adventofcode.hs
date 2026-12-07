@@ -69,7 +69,14 @@ digit :: Parser Char
 digit = satisfy isDigit
 
 instance Parse Integer where
-  parser = read <$> some digit
+  parser = sign <*> (read <$> some digit)
+    where
+      sign = negate <$ char '-' <|> pure id
+
+instance Parse Int where
+  parser = sign <*> (read <$> some digit)
+    where
+      sign = negate <$ char '-' <|> pure id
 
 string :: String -> Parser String
 string = traverse char

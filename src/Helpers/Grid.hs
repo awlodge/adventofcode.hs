@@ -6,6 +6,7 @@ module Helpers.Grid
     (<->),
     turnRight,
     sMul,
+    midpoint,
     Direction (..),
     toPoint,
     plusD,
@@ -51,6 +52,9 @@ turnRight (Point x y) = Point y (-x)
 
 sMul :: Int -> Point -> Point
 sMul n (Point x y) = Point (x * n) (y * n)
+
+midpoint :: Point -> Point -> Point
+midpoint (Point x1 y1) (Point x2 y2) = Point ((x1 + x2) `div` 2) ((y1 + y2) `div` 2)
 
 data Direction = North | NorthEast | East | SouthEast | South | SouthWest | West | NorthWest deriving (Show, Eq, Enum, Bounded)
 
