@@ -26,14 +26,38 @@ instance Parse PasswordGenerator where
       parseLen = string "Password length: " *> parser
 
 calculatePassword :: Integer -> PasswordGenerator -> String
-calculatePassword offset pg = substring (start - 1) len (fst (until isLongEnough step (seed pg, 0)))
+calculatePassword offset pg = map (charAt pg) [start..end]
   where
-    start = pStart pg + offset
-    len = pLength pg
-    isLongEnough (s, _) = toInteger (length s) >= (start + len)
-    step (s, stepCount) =
-      let n = stepCount + 1
-       in (s ++ reverse (substring stepCount n s), n)
+    start = offset + pStart pg
+    end = start + pLength pg - 1
 
 substring :: Integer -> Integer -> String -> String
 substring start len = take (fromIntegral len) . drop (fromIntegral start)
+
+charAt :: PasswordGenerator -> Integer -> Char
+charAt pg pos = seed pg !! fromInteger (until (< seedLen) source' pos)
+  where
+    seedLen = seedLength pg
+    source' p = source seedLen (step seedLen p) p
+
+blockStart :: Integer -> Integer -> Integer
+blockStart seedLen stepNum = seedLen + stepNum * (stepNum + 1) `div` 2
+
+source :: Integer -> Integer -> Integer -> Integer
+source seedLen stepNum pos = 2 * stepNum - (pos - blockStart seedLen stepNum)
+
+step :: Integer -> Integer -> Integer
+step seedLen pos = binarySearch afterStep 0 pos
+  where
+    afterStep k = pos <= blockStart seedLen k
+
+seedLength :: PasswordGenerator -> Integer
+seedLength pg = fromIntegral (length (seed pg))
+
+binarySearch :: (Integral a) => (a -> Bool) -> a -> a -> a
+binarySearch p low high =
+  if low == high
+    then if p low then low else error "No result found"
+    else
+      let mid = (low + high) `div` 2
+      in if p mid then binarySearch p low mid else binarySearch p (mid + 1) high
