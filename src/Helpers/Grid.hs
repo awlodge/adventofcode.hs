@@ -7,12 +7,15 @@ module Helpers.Grid
     turnRight,
     sMul,
     midpoint,
+    project,
     Direction (..),
     toPoint,
     plusD,
     offset,
     Cell (..),
     Grid,
+    fromMap,
+    fromPointList,
     maxPoint,
     inside,
     at,
@@ -21,7 +24,6 @@ module Helpers.Grid
     move,
     moveN,
     walkFrom,
-    render,
   )
 where
 
@@ -31,6 +33,7 @@ import Data.Array
     assocs,
     bounds,
     listArray,
+    range,
     (!),
   )
 import Helpers.Display (Display (display))
@@ -57,7 +60,12 @@ sMul :: Int -> Point -> Point
 sMul n (Point x y) = Point (x * n) (y * n)
 
 midpoint :: Point -> Point -> Point
-midpoint (Point x1 y1) (Point x2 y2) = Point ((x1 + x2) `div` 2) ((y1 + y2) `div` 2)
+midpoint (Point x1 y1) (Point x2 y2)
+  | odd (x1 + x2) || odd (y1 + y2) = error "midpoint is not on the grid"
+  | otherwise = Point ((x1 + x2) `div` 2) ((y1 + y2) `div` 2)
+
+project :: Point -> Point -> Point
+project p q = sMul 2 p <-> q
 
 data Direction = North | NorthEast | East | SouthEast | South | SouthWest | West | NorthWest deriving (Show, Eq, Enum, Bounded)
 
@@ -118,6 +126,20 @@ walkFrom :: Grid a -> Direction -> Point -> [(Point, a)]
 walkFrom grid d p =
   [(q, grid <!> q) | q <- takeWhile (inside grid) (drop 1 (iterate (plusD d) p))]
 
+fromMap :: (Cell a) => (Point -> a) -> Int -> Int -> Grid a
+fromMap f rows cols = Grid (listArray bnds (map f (range bnds)))
+  where
+    bnds = (Point 0 0, Point (rows - 1) (cols - 1))
+
+fromPointList :: (Cell a) => a -> a -> [Point] -> Grid a
+fromPointList inCell outCell ps = fromMap (\p -> if tr p `elem` ps then inCell else outCell) rows cols
+  where
+    minRow = minimum [r | (Point r _) <- ps]
+    minCol = minimum [c | (Point _ c) <- ps]
+    tr (Point r c) = Point (r + minRow) (c + minCol)
+    rows = maximum [r | (Point r _) <- ps] - minRow + 1
+    cols = maximum [c | (Point _ c) <- ps] - minCol + 1
+
 instance (Cell a) => Parse (Grid a) where
   tryParse input = case lines input of
     rows@(r : _)
@@ -129,8 +151,8 @@ instance (Cell a) => Parse (Grid a) where
         h = length rows
     _ -> Nothing
 
-render :: (Cell a) => Grid a -> String
-render (Grid arr) =
-  unlines [[toChar (arr ! Point r c) | c <- [c0 .. c1]] | r <- [r0 .. r1]]
-  where
-    (Point r0 c0, Point r1 c1) = bounds arr
+instance (Cell a) => Display (Grid a) where
+  display (Grid arr) =
+    unlines [[toChar (arr ! Point r c) | c <- [c0 .. c1]] | r <- [r0 .. r1]]
+    where
+      (Point r0 c0, Point r1 c1) = bounds arr
