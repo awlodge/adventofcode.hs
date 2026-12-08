@@ -28,11 +28,8 @@ instance Parse PasswordGenerator where
 calculatePassword :: Integer -> PasswordGenerator -> String
 calculatePassword offset pg = map (charAt pg) [start..end]
   where
-    start = offset + pStart pg
+    start = offset + pStart pg - 1
     end = start + pLength pg - 1
-
-substring :: Integer -> Integer -> String -> String
-substring start len = take (fromIntegral len) . drop (fromIntegral start)
 
 charAt :: PasswordGenerator -> Integer -> Char
 charAt pg pos = seed pg !! fromInteger (until (< seedLen) source' pos)
@@ -49,7 +46,7 @@ source seedLen stepNum pos = 2 * stepNum - (pos - blockStart seedLen stepNum)
 step :: Integer -> Integer -> Integer
 step seedLen pos = binarySearch afterStep 0 pos
   where
-    afterStep k = pos <= blockStart seedLen k
+    afterStep k = pos < blockStart seedLen (k + 1)
 
 seedLength :: PasswordGenerator -> Integer
 seedLength pg = fromIntegral (length (seed pg))
