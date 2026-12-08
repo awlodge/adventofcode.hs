@@ -8,6 +8,7 @@ import qualified Y2026.Day04
 import qualified Y2026.Day05
 import qualified Y2026.Day06
 import qualified Y2026.Day07
+import qualified Y2026.Day08
 
 dayFromInt :: Int -> Day
 dayFromInt =
@@ -18,7 +19,8 @@ dayFromInt =
       (4, Y2026.Day04.runner),
       (5, Y2026.Day05.runner),
       (6, Y2026.Day06.runner),
-      (7, Y2026.Day07.runner)
+      (7, Y2026.Day07.runner),
+      (8, Y2026.Day08.runner)
     ]
 
 baseDir :: FilePath -> FilePath

@@ -8,6 +8,7 @@ import qualified Y2026.TestDay04
 import qualified Y2026.TestDay05
 import qualified Y2026.TestDay06
 import qualified Y2026.TestDay07
+import qualified Y2026.TestDay08
 
 allTests :: TestTree
 allTests =
@@ -19,7 +20,8 @@ allTests =
       Y2026.TestDay04.tests,
       Y2026.TestDay05.tests,
       Y2026.TestDay06.tests,
-      Y2026.TestDay07.tests
+      Y2026.TestDay07.tests,
+      Y2026.TestDay08.tests
     ]
 
 main :: IO ()
