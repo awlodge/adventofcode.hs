@@ -71,11 +71,11 @@ instance Parse Motherboard where
   parser = Motherboard <$> parser
 
 resolveTrace :: MotherboardGrid -> Point -> Trace
-resolveTrace g p
-  | g <!> p /= Damaged = g <!> p
-  | otherwise = case Set.toList candidates of
-      [t] -> t
-      _ -> Damaged
+resolveTrace g p = case g <!> p of
+  Damaged -> case Set.toList candidates of
+    [t] -> t
+    _ -> Damaged
+  t -> t
   where
     candidates = foldl' Set.intersection validTraces [validTracesFrom d (findNeighbor d) | d <- primaryDirections]
     findNeighbor d = at g =<< move g d p
