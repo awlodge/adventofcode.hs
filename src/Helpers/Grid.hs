@@ -9,9 +9,11 @@ module Helpers.Grid
     midpoint,
     project,
     Direction (..),
+    primaryDirections,
     toPoint,
     plusD,
     offset,
+    opposite,
     Cell (..),
     Grid,
     fromMap,
@@ -38,10 +40,10 @@ import Data.Array
     range,
     (!),
   )
-import qualified Data.Map.Lazy as LazyMap
 import Data.Tuple (swap)
 import Helpers.Display (Display (display))
 import Helpers.Parse (Parse (parser, tryParse), char)
+import Data.Maybe (fromMaybe)
 
 data Point = Point Int Int deriving (Show, Eq, Ord, Ix)
 
@@ -73,6 +75,9 @@ project p q = sMul 2 p <-> q
 
 data Direction = North | NorthEast | East | SouthEast | South | SouthWest | West | NorthWest deriving (Show, Eq, Enum, Bounded)
 
+primaryDirections :: [Direction]
+primaryDirections = [North, East, South, West]
+
 toPoint :: Direction -> Point
 toPoint North = Point (-1) 0
 toPoint NorthEast = Point (-1) 1
@@ -89,12 +94,22 @@ plusD d p = p <+> toPoint d
 offset :: Direction -> Int -> Point -> Point
 offset d n p = p <+> sMul n (toPoint d)
 
-class (Ord a) => Cell a where
+opposite :: Direction -> Direction
+opposite North = South
+opposite South = North
+opposite East = West
+opposite West = East
+opposite NorthEast = SouthWest
+opposite SouthWest = NorthEast
+opposite NorthWest = SouthEast
+opposite SouthEast = NorthWest
+
+class (Eq a) => Cell a where
   {-# MINIMAL charMap | (toChar, fromChar) #-}
   toChar :: a -> Char
-  toChar x = LazyMap.fromList (map swap charMap) LazyMap.! x
+  toChar x = fromMaybe (error "toChar: not in charMap") (lookup x (map swap charMap))
   fromChar :: Char -> Maybe a
-  fromChar c = c `LazyMap.lookup` LazyMap.fromList charMap
+  fromChar c = lookup c charMap
   charMap :: [(Char, a)]
   charMap = error "charMap not defined"
 

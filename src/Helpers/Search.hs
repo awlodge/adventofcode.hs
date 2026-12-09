@@ -10,3 +10,11 @@ firstTrue p low high
   | otherwise = firstTrue p (mid + 1) high
   where
     mid = (low + high) `div` 2
+
+-- Apply a function until the output is equal to the input
+fixPoint :: (Eq a) => (a -> a) -> a -> a
+fixPoint f x
+  | x' == x = x
+  | otherwise = fixPoint f x'
+  where
+    x' = f x

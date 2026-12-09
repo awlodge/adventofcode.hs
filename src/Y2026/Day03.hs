@@ -8,7 +8,7 @@ import Helpers.Runner (DayRunner, Run (rPart1, rPart2), mkRunner)
 runner :: DayRunner
 runner = mkRunner @Forest
 
-data Tile = Tree | Ground deriving (Show, Eq, Ord)
+data Tile = Tree | Ground deriving (Show, Eq)
 
 instance Cell Tile where
   charMap = [('#', Tree), ('.', Ground)]

@@ -1,19 +1,22 @@
 module Y2026.TestDay09 (tests) where
-import Test.Tasty (testGroup)
-import Test.Tasty.HUnit (testCase, Assertion, (@?=))
-import Y2026.Day09 ( Motherboard(Motherboard), resolve )
+
 import Helpers.Parse (parse)
-import Y2026.TestRunner (dayTestGroup, int, Part (Part1), TestTree)
+import Test.Tasty (testGroup)
+import Test.Tasty.HUnit (Assertion, testCase, (@?=))
+import Y2026.Day09 (Motherboard (Motherboard), resolve)
+import Y2026.TestRunner (Part (Part1), TestTree, dayTestGroup, int)
 
 tests :: TestTree
-tests = testGroup
-    "Day 6"
+tests =
+  testGroup
+    "Day 9"
     [ testCase "resolve motherboard" (testResolve (parse testInput) (parse expectedResolveOutput)),
-      dayTestGroup 9 [
-        int Part1 testInput 290521,
-        int Part1 testInput2 50104,
-        int Part1 testInput3 1853455
-      ]
+      dayTestGroup
+        9
+        [ int Part1 testInput 290521,
+          int Part1 testInput2 50104,
+          int Part1 testInput3 1853455
+        ]
     ]
 
 testResolve :: Motherboard -> Motherboard -> Assertion
