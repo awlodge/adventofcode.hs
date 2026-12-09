@@ -40,10 +40,10 @@ import Data.Array
     range,
     (!),
   )
+import Data.Maybe (fromMaybe)
 import Data.Tuple (swap)
 import Helpers.Display (Display (display))
 import Helpers.Parse (Parse (parser, tryParse), char)
-import Data.Maybe (fromMaybe)
 
 data Point = Point Int Int deriving (Show, Eq, Ord, Ix)
 

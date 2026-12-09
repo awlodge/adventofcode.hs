@@ -2,7 +2,7 @@ module Y2026.Day09 (runner, Motherboard (Motherboard), resolve) where
 
 import Data.Set (Set)
 import qualified Data.Set as Set
-import Helpers.Grid (Cell (charMap), Direction (East, North, South, West), Grid, Point (Point), at, mapGrid, move, walk, (<!>), opposite, primaryDirections)
+import Helpers.Grid (Cell (charMap), Direction (East, North, South, West), Grid, Point (Point), at, mapGrid, move, opposite, primaryDirections, walk, (<!>))
 import Helpers.Parse (Parse (parser))
 import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
 import Helpers.Search (fixPoint)
@@ -53,7 +53,7 @@ connections Vertical = [North, South]
 connections Horizontal = [East, West]
 connections BRCorner = [South, East]
 connections BLCorner = [South, West]
-connections ARCorner = [North,East]
+connections ARCorner = [North, East]
 connections ALCorner = [North, West]
 connections _ = []
 
