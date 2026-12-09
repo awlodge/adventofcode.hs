@@ -15,6 +15,8 @@ module Helpers.Grid
     Cell (..),
     Grid,
     fromMap,
+    fromMapBnds,
+    mapGrid,
     fromPointList,
     maxPoint,
     inside,
@@ -36,6 +38,8 @@ import Data.Array
     range,
     (!),
   )
+import qualified Data.Map.Lazy as LazyMap
+import Data.Tuple (swap)
 import Helpers.Display (Display (display))
 import Helpers.Parse (Parse (parser, tryParse), char)
 
@@ -85,9 +89,14 @@ plusD d p = p <+> toPoint d
 offset :: Direction -> Int -> Point -> Point
 offset d n p = p <+> sMul n (toPoint d)
 
-class Cell a where
+class (Ord a) => Cell a where
+  {-# MINIMAL charMap | (toChar, fromChar) #-}
   toChar :: a -> Char
+  toChar x = LazyMap.fromList (map swap charMap) LazyMap.! x
   fromChar :: Char -> Maybe a
+  fromChar c = c `LazyMap.lookup` LazyMap.fromList charMap
+  charMap :: [(Char, a)]
+  charMap = error "charMap not defined"
 
 instance Cell Char where
   toChar = id
@@ -127,9 +136,13 @@ walkFrom grid d p =
   [(q, grid <!> q) | q <- takeWhile (inside grid) (drop 1 (iterate (plusD d) p))]
 
 fromMap :: (Cell a) => (Point -> a) -> Int -> Int -> Grid a
-fromMap f rows cols = Grid (listArray bnds (map f (range bnds)))
-  where
-    bnds = (Point 0 0, Point (rows - 1) (cols - 1))
+fromMap f rows cols = fromMapBnds f (Point 0 0, Point (rows - 1) (cols - 1))
+
+fromMapBnds :: (Cell a) => (Point -> a) -> (Point, Point) -> Grid a
+fromMapBnds f bnds = Grid (listArray bnds (map f (range bnds)))
+
+mapGrid :: (Cell a) => (Point -> a) -> Grid a -> Grid a
+mapGrid f (Grid arr) = fromMapBnds f (bounds arr)
 
 fromPointList :: (Cell a) => a -> a -> [Point] -> Grid a
 fromPointList inCell outCell ps = fromMap (\p -> if tr p `elem` ps then inCell else outCell) rows cols

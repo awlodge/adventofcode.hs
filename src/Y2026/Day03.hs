@@ -1,21 +1,17 @@
 module Y2026.Day03 (runner) where
 
 import Data.Ix (range)
-import Helpers.Grid (Cell (fromChar, toChar), Direction (East, SouthEast), Grid, Point, at, inside, maxPoint, offset, plusD, turnRight, walk, (<+>), (<->))
+import Helpers.Grid (Cell (charMap), Direction (East, SouthEast), Grid, Point, at, inside, maxPoint, offset, plusD, turnRight, walk, (<+>), (<->))
 import Helpers.Parse (Parse (..))
 import Helpers.Runner (DayRunner, Run (rPart1, rPart2), mkRunner)
 
 runner :: DayRunner
 runner = mkRunner @Forest
 
-data Tile = Tree | Ground deriving (Show, Eq)
+data Tile = Tree | Ground deriving (Show, Eq, Ord)
 
 instance Cell Tile where
-  toChar Tree = '#'
-  toChar Ground = '.'
-  fromChar '#' = Just Tree
-  fromChar '.' = Just Ground
-  fromChar _ = Nothing
+  charMap = [('#', Tree), ('.', Ground)]
 
 type TileGrid = Grid Tile
 
