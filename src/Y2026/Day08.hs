@@ -4,6 +4,7 @@ module Y2026.Day08 (runner) where
 
 import Control.Applicative (some)
 import Data.Char (isAsciiLower)
+import Data.Maybe (fromMaybe)
 import Helpers.Parse (Parse (parser), char, satisfy, string)
 import Helpers.Runner (DayRunner, Run (Answer1, Answer2, rPart1, rPart2), mkRunner)
 import Helpers.Search (firstTrue)
@@ -27,7 +28,7 @@ instance Parse PasswordGenerator where
       parseLen = string "Password length: " *> parser
 
 calculatePassword :: Integer -> PasswordGenerator -> String
-calculatePassword offset pg = map (charAt pg) [start..end]
+calculatePassword offset pg = map (charAt pg) [start .. end]
   where
     start = offset + pStart pg - 1
     end = start + pLength pg - 1
@@ -37,7 +38,10 @@ charAt pg pos = seed pg !! fromInteger (until (< seedLen) source pos)
   where
     seedLen = seedLength pg
     blockStart stepNum = seedLen + stepNum * (stepNum + 1) `div` 2
-    stepContaining p = firstTrue (\k -> p < blockStart (k + 1)) 0 p
+    stepContaining p =
+      fromMaybe
+        (error ("No step found containing " ++ show p))
+        (firstTrue (\k -> p < blockStart (k + 1)) 0 p)
     source p = let c = stepContaining p in 2 * c - (p - blockStart c)
 
 seedLength :: PasswordGenerator -> Integer

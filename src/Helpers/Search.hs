@@ -1,8 +1,11 @@
 module Helpers.Search where
 
-firstTrue :: (Integral a) => (a -> Bool) -> a -> a -> a
+import Control.Monad (guard)
+
+-- Only works if the predicate is monotonic: false for all values below x, true for all values >= x
+firstTrue :: (Integral a) => (a -> Bool) -> a -> a -> Maybe a
 firstTrue p low high
-  | low == high = if p low then low else error "firstTrue: no result"
+  | low == high = low <$ guard (p low)
   | p mid = firstTrue p low mid
   | otherwise = firstTrue p (mid + 1) high
   where
