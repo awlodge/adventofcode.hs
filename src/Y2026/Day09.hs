@@ -61,25 +61,22 @@ connections ARCorner = (North, East)
 connections ALCorner = (North, West)
 connections t = error ("No connections for " ++ show t)
 
+connectsTo :: Direction -> Trace -> Bool
+connectsTo d t = let (a, b) = connections t in d == a || d == b
+
 validTracesFrom :: Direction -> Maybe Trace -> Set Trace
 validTracesFrom _ (Just Damaged) = validTraces
-validTracesFrom d neighbour = Set.filter (\t -> let c = connectionsToList (connections t) in ((d `elem` c) == linked)) validTraces
+validTracesFrom d neighbour = Set.filter (\t -> connectsTo d t == linked) validTraces
   where
-    c' = case neighbour of
-      Nothing -> []
-      Just Obstruction -> []
-      Just x -> connectionsToList (connections x)
-    d' = opposite d
-    linked = d' `elem` c'
-    connectionsToList (a, b) = [a, b]
+    linked = maybe False (\n -> n /= Obstruction && connectsTo (opposite d) n) neighbour
 
 followFrom :: Direction -> (Point, Trace) -> (Point, Direction)
 followFrom d (p, t)
-  | d == fst c = (plusD (snd c) p, opposite (snd c))
-  | d == snd c = (plusD (fst c) p, opposite (fst c))
+  | d == a = (plusD b p, opposite b)
+  | d == b = (plusD a p, opposite a)
   | otherwise = error ("Invalid path: cannot follow from " ++ show d ++ " on " ++ show t)
   where
-    c = connections t
+    (a, b) = connections t
 
 type MotherboardGrid = Grid Trace
 
@@ -110,29 +107,21 @@ totalCost :: MotherboardGrid -> Integer
 totalCost g = sum (map pointCost (walk g))
 
 allDamagedOptions :: MotherboardGrid -> [(Point, Set Trace)]
-allDamagedOptions g = sortOn (Set.size . snd) (map (\(p, _) -> (p, candidates g p)) (filter (\(_, v) -> v == Damaged) (walk g)))
+allDamagedOptions g = sortOn (Set.size . snd) [(p, candidates g p) | (p, Damaged) <- walk g]
 
 fullyResolve :: MotherboardGrid -> MotherboardGrid
 fullyResolve grid = fromMaybe (error "Motherboard is not fully resolvable") (tryFullyResolve (resolve grid))
   where
-    tryFullyResolve g =
-      if hasLoops g
-        then Nothing
-        else case allDamagedOptions g of
+    tryFullyResolve g
+      | hasLoops g = Nothing
+      | otherwise = case allDamagedOptions g of
           [] -> Just g
-          (x : xs) ->
-            if any (\(_, ts) -> null ts) xs
-              then Nothing
-              else
-                let (p, ds) = x in asum (map (attempt p) (Set.toList ds))
-      where
-        attempt pt t = tryFullyResolve (resolve (update pt t g))
+          (p, ts) : _ -> asum [tryFullyResolve (resolve (update p t g)) | t <- Set.toList ts]
 
 hasLoops :: MotherboardGrid -> Bool
-hasLoops g = innerHasLoops allTraces Set.empty
+hasLoops g = innerHasLoops [p | (p, v) <- walk g, v /= Damaged && v /= Obstruction] Set.empty
   where
-    allTraces = [p | (p, v) <- walk g, v /= Damaged && v /= Obstruction]
-    traceCount = length allTraces
+    nonObstructionCount = length [() | (_, t) <- walk g, t /= Obstruction]
     innerHasLoops unvisited visited = case unvisited of
       [] -> False
       (x : xs) ->
@@ -147,7 +136,7 @@ hasLoops g = innerHasLoops allTraces Set.empty
       Nothing -> (False, Set.insert p pathVisited)
       Just (q, t, d') ->
         if q == startPoint
-          then ((Set.size pathVisited + 1) < traceCount, Set.insert p pathVisited)
+          then ((Set.size pathVisited + 1) < nonObstructionCount, Set.insert p pathVisited)
           else checkLoops (q, t) startPoint (Set.insert p pathVisited) d'
     toNext d (p, v) =
       let (q, d') = followFrom d (p, v)
