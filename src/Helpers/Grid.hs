@@ -20,6 +20,7 @@ module Helpers.Grid
     fromMapBnds,
     mapGrid,
     fromPointList,
+    update,
     maxPoint,
     inside,
     at,
@@ -39,6 +40,7 @@ import Data.Array
     listArray,
     range,
     (!),
+    (//),
   )
 import Data.Maybe (fromMaybe)
 import Data.Tuple (swap)
@@ -167,6 +169,9 @@ fromPointList inCell outCell ps = fromMap (\p -> if tr p `elem` ps then inCell e
     tr (Point r c) = Point (r + minRow) (c + minCol)
     rows = maximum [r | (Point r _) <- ps] - minRow + 1
     cols = maximum [c | (Point _ c) <- ps] - minCol + 1
+
+update :: Point -> a -> Grid a -> Grid a
+update p v (Grid arr) = Grid (arr // [(p, v)])
 
 instance (Cell a) => Parse (Grid a) where
   tryParse input = case lines input of
