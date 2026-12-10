@@ -1,6 +1,7 @@
 module Y2026.Day09 (runner, Motherboard (Motherboard), resolve, fullyResolve) where
 
 import Data.Foldable (asum)
+import Data.List (sortOn)
 import Data.Maybe (fromMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
@@ -109,7 +110,7 @@ totalCost :: MotherboardGrid -> Integer
 totalCost g = sum (map pointCost (walk g))
 
 allDamagedOptions :: MotherboardGrid -> [(Point, Set Trace)]
-allDamagedOptions g = map (\(p, _) -> (p, candidates g p)) (filter (\(_, v) -> v == Damaged) (walk g))
+allDamagedOptions g = sortOn (Set.size . snd) (map (\(p, _) -> (p, candidates g p)) (filter (\(_, v) -> v == Damaged) (walk g)))
 
 fullyResolve :: MotherboardGrid -> MotherboardGrid
 fullyResolve grid = fromMaybe (error "Motherboard is not fully resolvable") (tryFullyResolve (resolve grid))
@@ -135,16 +136,19 @@ hasLoops g = innerHasLoops allTraces Set.empty
     innerHasLoops unvisited visited = case unvisited of
       [] -> False
       (x : xs) ->
-        let t = g <!> x
-            startDirection = fst (connections t)
-            (isLoop, v') = checkLoops (x, t) [] startDirection
-         in isLoop || innerHasLoops xs (Set.union visited (Set.fromList v'))
-    checkLoops (p, v) path d = case toNext d (p, v) of
-      Nothing -> (False, path ++ [p])
+        if x `Set.member` visited
+          then innerHasLoops xs visited
+          else
+            let t = g <!> x
+                startDirection = fst (connections t)
+                (isLoop, v') = checkLoops (x, t) x Set.empty startDirection
+             in isLoop || innerHasLoops xs (Set.union visited v')
+    checkLoops (p, v) startPoint pathVisited d = case toNext d (p, v) of
+      Nothing -> (False, Set.insert p pathVisited)
       Just (q, t, d') ->
-        if q `elem` path
-          then ((length path + 1) < traceCount, path ++ [p])
-          else checkLoops (q, t) (path ++ [p]) d'
+        if q == startPoint
+          then ((Set.size pathVisited + 1) < traceCount, Set.insert p pathVisited)
+          else checkLoops (q, t) startPoint (Set.insert p pathVisited) d'
     toNext d (p, v) =
       let (q, d') = followFrom d (p, v)
        in case at g q of
