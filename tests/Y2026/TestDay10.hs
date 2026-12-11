@@ -1,9 +1,9 @@
-module Y2026.TestDay10 where
+module Y2026.TestDay10 (tests) where
 
 import Helpers.Parse (parse)
 import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit (Assertion, testCase, (@?=))
-import Y2026.Day10 (CrystalMap (CrystalMap), CrystalMaps (CrystalMaps), sumShortestPathsToShelter)
+import Y2026.Day10 (CrystalGrid, CrystalMaps (CrystalMaps), sumShortestPathsToShelter)
 import Y2026.TestRunner (Part (Part1), abbreviate, dayTestGroup, int)
 
 tests :: TestTree
@@ -15,12 +15,19 @@ tests =
     ]
 
 shortestPathTests :: TestTree
-shortestPathTests = testGroup "shortestPaths" (zipWith (\g e -> testCase (abbreviate 25 (show g)) (testSumShortestPaths g e)) testMaps [28, 36, 48])
+shortestPathTests =
+  testGroup
+    "shortestPaths"
+    ( zipWith
+        (\g e -> testCase (abbreviate 25 (show g)) (testSumShortestPaths g e))
+        testMaps
+        [28, 36, 48]
+    )
 
-testSumShortestPaths :: CrystalMap -> Integer -> Assertion
-testSumShortestPaths (CrystalMap grid) expected = sumShortestPathsToShelter grid @?= expected
+testSumShortestPaths :: CrystalGrid -> Integer -> Assertion
+testSumShortestPaths grid expected = sumShortestPathsToShelter grid @?= expected
 
-testMaps :: [CrystalMap]
+testMaps :: [CrystalGrid]
 CrystalMaps testMaps = parse testInput
 
 testInput :: String

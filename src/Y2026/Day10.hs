@@ -1,23 +1,21 @@
-module Y2026.Day10 where
+module Y2026.Day10 (runner, CrystalGrid, CrystalMaps (CrystalMaps), sumShortestPathsToShelter) where
 
-import Data.Foldable (minimumBy)
-import Data.Maybe (catMaybes)
-import Data.Ord (comparing)
+import Data.Maybe (mapMaybe)
 import qualified Data.Set as Set
-import Helpers.Grid (Cell (charMap), Grid, Point, at, filterGrid, move, primaryDirections, (<!>))
+import Helpers.Grid (Cell (charMap), Grid, Point, at, findAll, move, primaryDirections, (<!>))
 import Helpers.Parse (Parse (parser), sepBy, string)
 import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
 
 runner :: DayRunner
 runner = mkRunner @CrystalMaps
 
-newtype CrystalMaps = CrystalMaps [CrystalMap] deriving (Show, Eq)
+newtype CrystalMaps = CrystalMaps [CrystalGrid] deriving (Show, Eq)
 
 instance Parse CrystalMaps where
   parser = CrystalMaps <$> (parser `sepBy` string "\n\n")
 
 instance Run CrystalMaps where
-  rPart1 (CrystalMaps ms) = product [sumShortestPathsToShelter g | CrystalMap g <- ms]
+  rPart1 (CrystalMaps gs) = product (map sumShortestPathsToShelter gs)
 
 data Tile = Path | Crystal | Robot | Shelter deriving (Show, Eq)
 
@@ -35,33 +33,28 @@ canMoveTo _ = True -- In the inputs robots are segregated, so no need to worry a
 
 type CrystalGrid = Grid Tile
 
-newtype CrystalMap = CrystalMap CrystalGrid deriving (Show, Eq)
-
-instance Parse CrystalMap where
-  parser = CrystalMap <$> parser
-
 possibleMoves :: CrystalGrid -> Point -> [Point]
-possibleMoves g p = filter canReach (catMaybes [move g d p | d <- primaryDirections])
+possibleMoves g p = filter canReach (mapMaybe (\d -> move g d p) primaryDirections)
   where
     canReach q = maybe False canMoveTo (at g q)
 
 shortestPathToShelter :: CrystalGrid -> Point -> Integer
-shortestPathToShelter g start = getLength (until done inner (Set.empty, Set.singleton (start, 0)))
+shortestPathToShelter g start = getLength (until done inner (0, Set.empty, Set.singleton start))
   where
-    inner (seen, frontier) =
-      let seen' = seen `Set.union` Set.map fst frontier
-          frontier' = Set.unions [next p n seen' | (p, n) <- Set.toList frontier]
-       in (seen', frontier')
-    next p n s = Set.fromList [(x, n + 1) | x <- possibleMoves g p, not (Set.member x s)]
-    findShelter = Set.filter (\(x, _) -> g <!> x == Shelter)
-    done (_, frontier) = not (Set.null (findShelter frontier))
-    getLength (_, frontier) =
-      case Set.toList (findShelter frontier) of
-        [] -> error "No shelter found in the frontier"
-        xs -> snd (minimumBy (comparing snd) xs)
+    inner (stepCount, seen, frontier) =
+      let seen' = seen `Set.union` frontier
+          frontier' = Set.unions [next p seen' | p <- Set.toList frontier]
+       in (stepCount + 1, seen', frontier')
+    next p s = Set.fromList [x | x <- possibleMoves g p, not (Set.member x s)]
+    findShelter = Set.filter (\x -> g <!> x == Shelter)
+    done (_, _, frontier) = Set.null frontier || not (Set.null (findShelter frontier))
+    getLength (stepCount, _, frontier) =
+      if Set.null (findShelter frontier)
+        then error "No shelter found in the frontier"
+        else stepCount
 
 robots :: CrystalGrid -> [Point]
-robots = filterGrid (== Robot)
+robots = findAll (== Robot)
 
 sumShortestPathsToShelter :: CrystalGrid -> Integer
 sumShortestPathsToShelter g = sum (map (shortestPathToShelter g) (robots g))

@@ -26,7 +26,7 @@ module Helpers.Grid
     at,
     (<!>),
     walk,
-    filterGrid,
+    findAll,
     move,
     moveN,
     walkFrom,
@@ -140,8 +140,8 @@ Grid arr <!> p = arr ! p
 walk :: Grid a -> [(Point, a)]
 walk (Grid arr) = assocs arr
 
-filterGrid :: (a -> Bool) -> Grid a -> [Point]
-filterGrid f grid = map fst (filter (\(_, x) -> f x) (walk grid))
+findAll :: (a -> Bool) -> Grid a -> [Point]
+findAll f grid = [p | (p, x) <- walk grid, f x]
 
 move :: Grid a -> Direction -> Point -> Maybe Point
 move grid d = moveN grid d 1
