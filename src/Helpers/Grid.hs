@@ -26,12 +26,14 @@ module Helpers.Grid
     at,
     (<!>),
     walk,
+    filterGrid,
     move,
     moveN,
     walkFrom,
   )
 where
 
+import Control.Applicative (empty, some)
 import Data.Array
   ( Array,
     Ix (inRange),
@@ -45,7 +47,7 @@ import Data.Array
 import Data.Maybe (fromMaybe)
 import Data.Tuple (swap)
 import Helpers.Display (Display (display))
-import Helpers.Parse (Parse (parser, tryParse), char)
+import Helpers.Parse (Parse (parser), char, satisfy, sepBy)
 
 data Point = Point Int Int deriving (Show, Eq, Ord, Ix)
 
@@ -138,6 +140,9 @@ Grid arr <!> p = arr ! p
 walk :: Grid a -> [(Point, a)]
 walk (Grid arr) = assocs arr
 
+filterGrid :: (a -> Bool) -> Grid a -> [Point]
+filterGrid f grid = map fst (filter (\(_, x) -> f x) (walk grid))
+
 move :: Grid a -> Direction -> Point -> Maybe Point
 move grid d = moveN grid d 1
 
@@ -174,15 +179,20 @@ update :: Point -> a -> Grid a -> Grid a
 update p v (Grid arr) = Grid (arr // [(p, v)])
 
 instance (Cell a) => Parse (Grid a) where
-  tryParse input = case lines input of
-    rows@(r : _)
-      | all ((== w) . length) rows,
-        Just cells <- traverse (traverse fromChar) rows ->
-          Just (Grid (listArray (Point 0 0, Point (h - 1) (w - 1)) (concat cells)))
-      where
-        w = length r
-        h = length rows
-    _ -> Nothing
+  parser = rows >>= maybe empty pure . fromRows
+    where
+      cell = do
+        c <- satisfy (const True)
+        maybe empty pure (fromChar c)
+      rows = some cell `sepBy` char '\n'
+      fromRows rs = case rs of
+        (r : _)
+          | all ((== w) . length) rs ->
+              Just (Grid (listArray (Point 0 0, Point (h - 1) (w - 1)) (concat rs)))
+          where
+            w = length r
+            h = length rs
+        _ -> Nothing
 
 instance (Cell a) => Display (Grid a) where
   display (Grid arr) =

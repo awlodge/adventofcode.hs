@@ -1,6 +1,6 @@
 {-# LANGUAGE ExistentialQuantification #-}
 
-module Y2026.TestRunner (Part (..), TestTree, DayTestCase (..), dayTestGroup, int) where
+module Y2026.TestRunner (Part (..), TestTree, DayTestCase (..), dayTestGroup, int, abbreviate) where
 
 import Helpers.Display (Display, display)
 import Helpers.Runner (Day, Part (..), run)
