@@ -17,7 +17,7 @@ instance Run InstructionSet where
 type Range = (Integer, Integer)
 
 rangeToList :: Range -> [Integer]
-rangeToList (lo, hi) = [lo, hi]
+rangeToList (lo, hi) = [lo .. hi]
 
 rangeSize :: Range -> Integer
 rangeSize (lo, hi) = hi - lo + 1
