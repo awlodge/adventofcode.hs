@@ -1,9 +1,21 @@
 module Y2026.TestDay11 (tests) where
 
-import Y2026.TestRunner (Part (Part1), TestTree, dayTestGroup, int)
+import Data.List (sort)
+import Helpers.Parse (parse)
+import Test.Tasty (testGroup)
+import Test.Tasty.HUnit (testCase, (@?=))
+import Y2026.Day11 (findInputs)
+import Y2026.TestRunner (Part (Part1, Part2), TestTree, dayTestGroup, int)
 
 tests :: TestTree
-tests = dayTestGroup 11 [int Part1 testInput 3545]
+tests =
+  testGroup
+    "Day 11"
+    [ testCase "find inputs" $ sort (findInputs (parse testInput) 2026) @?= expectedInputs,
+      dayTestGroup
+        11
+        [int Part1 testInput 3545, int Part2 testInput 40]
+    ]
 
 testInput :: String
 testInput =
@@ -21,3 +33,47 @@ testInput =
   acc = 4769 - acc if acc < 2385
   acc = acc + -359
   """
+
+expectedInputs :: [Integer]
+expectedInputs =
+  [ 412,
+    415,
+    416,
+    421,
+    422,
+    423,
+    424,
+    429,
+    430,
+    433,
+    438,
+    441,
+    442,
+    447,
+    448,
+    449,
+    450,
+    455,
+    456,
+    459,
+    460,
+    463,
+    464,
+    469,
+    470,
+    471,
+    472,
+    477,
+    478,
+    481,
+    486,
+    489,
+    490,
+    495,
+    496,
+    497,
+    498,
+    503,
+    504,
+    507
+  ]

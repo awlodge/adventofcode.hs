@@ -21,7 +21,7 @@ data DayTestCase = forall b. (Display b) => DayTestCase Part String b
 dayTestGroup :: Int -> [DayTestCase] -> TestTree
 dayTestGroup n cases =
   let day = Y2026.dayFromInt n
-   in testGroup (show day) (map (testRunner day) cases)
+   in testGroup ("Run " ++ show day) (map (testRunner day) cases)
 
 int :: Part -> String -> Integer -> DayTestCase
 int = DayTestCase
