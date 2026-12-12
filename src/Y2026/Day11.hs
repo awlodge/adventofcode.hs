@@ -14,13 +14,21 @@ instance Run InstructionSet where
   rPart1 ins = run ins 2026
   rPart2 ins = countInputs ins 2026
 
+type Range = (Integer, Integer)
+
+rangeToList :: Range -> [Integer]
+rangeToList (lo, hi) = [lo, hi]
+
+rangeSize :: Range -> Integer
+rangeSize (lo, hi) = hi - lo + 1
+
 data Acc = Add Integer | SubFrom Integer deriving (Show, Eq)
 
 apply :: Acc -> Integer -> Integer
 apply (Add y) = (y +)
 apply (SubFrom y) = (y -)
 
-revRange :: Acc -> (Integer, Integer) -> (Integer, Integer)
+revRange :: Acc -> Range -> Range
 revRange (Add y) (lo, hi) = (lo - y, hi - y)
 revRange (SubFrom y) (lo, hi) = (y - hi, y - lo)
 
@@ -30,7 +38,7 @@ holds :: Condition -> Integer -> Bool
 holds (LessThan c) = (c >)
 holds (GreaterThan c) = (c <)
 
-clip :: Integer -> Integer -> (Integer, Integer) -> Maybe (Integer, Integer)
+clip :: Integer -> Integer -> Range -> Maybe Range
 clip lo' hi' (lo, hi)
   | a <= b = Just (a, b)
   | otherwise = Nothing
@@ -38,13 +46,13 @@ clip lo' hi' (lo, hi)
     a = max lo lo'
     b = min hi hi'
 
-cut :: Condition -> (Integer, Integer) -> Maybe (Integer, Integer)
-cut (LessThan c) r@(lo, _) = clip lo (c - 1) r
-cut (GreaterThan c) r@(_, hi) = clip (c + 1) hi r
+whereHolds :: Condition -> Range -> Maybe Range
+whereHolds (LessThan c) r@(lo, _) = clip lo (c - 1) r
+whereHolds (GreaterThan c) r@(_, hi) = clip (c + 1) hi r
 
-exc :: Condition -> (Integer, Integer) -> Maybe (Integer, Integer)
-exc (LessThan c) r@(_, hi) = clip c hi r
-exc (GreaterThan c) r@(lo, _) = clip lo c r
+whereFails :: Condition -> Range -> Maybe Range
+whereFails (LessThan c) r@(_, hi) = clip c hi r
+whereFails (GreaterThan c) r@(lo, _) = clip lo c r
 
 data Instruction = Instruction Acc (Maybe Condition) deriving (Show, Eq)
 
@@ -67,10 +75,10 @@ execute (Instruction acc cond) x
   | maybe True (`holds` x) cond = apply acc x
   | otherwise = x
 
-revExecuteRange :: Instruction -> (Integer, Integer) -> [(Integer, Integer)]
+revExecuteRange :: Instruction -> Range -> [Range]
 revExecuteRange (Instruction acc Nothing) r = [revRange acc r]
-revExecuteRange (Instruction acc (Just cond)) (lo, hi) =
-  catMaybes (cut cond (revRange acc (lo, hi)) : [exc cond (lo, hi)])
+revExecuteRange (Instruction acc (Just cond)) r =
+  catMaybes [whereHolds cond (revRange acc r), whereFails cond r]
 
 newtype InstructionSet = InstructionSet [Instruction] deriving (Show, Eq)
 
@@ -80,7 +88,7 @@ instance Parse InstructionSet where
 run :: InstructionSet -> Integer -> Integer
 run (InstructionSet instructions) input = foldl' (flip execute) input instructions
 
-findInputRanges :: InstructionSet -> Integer -> [(Integer, Integer)]
+findInputRanges :: InstructionSet -> Integer -> [Range]
 findInputRanges (InstructionSet instructions) target =
   foldr' step [(target, target)] [revExecuteRange i | i <- instructions]
   where
@@ -91,12 +99,7 @@ findInputRanges (InstructionSet instructions) target =
     joinRanges rs = rs
 
 findInputs :: InstructionSet -> Integer -> [Integer]
-findInputs ins target = expand (findInputRanges ins target)
-  where
-    expand [] = []
-    expand ((lo, hi) : rs) = [lo .. hi] ++ expand rs
+findInputs ins target = concatMap rangeToList (findInputRanges ins target)
 
 countInputs :: InstructionSet -> Integer -> Integer
-countInputs ins target = sum [rangeSize lo hi | (lo, hi) <- findInputRanges ins target]
-  where
-    rangeSize lo hi = hi - lo + 1
+countInputs ins target = sum $ map rangeSize (findInputRanges ins target)
