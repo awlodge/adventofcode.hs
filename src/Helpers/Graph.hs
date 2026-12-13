@@ -50,9 +50,9 @@ remove (Graph g) node = Graph (removeInner g node)
 
 -- Assumes all weights are non-negative
 shortestPath :: (Ord a) => Graph a -> a -> a -> Maybe Integer
-shortestPath (Graph g) x y = go (x, 0, Set.empty, Map.empty)
+shortestPath (Graph g) x y = go x 0 Set.empty (Map.singleton x 0)
   where
-    go (curr, currDist, uv, dist)
+    go curr currDist uv dist
       | curr == y = Just currDist
       | otherwise =
           let updates =
@@ -62,9 +62,9 @@ shortestPath (Graph g) x y = go (x, 0, Set.empty, Map.empty)
                   maybe True (nd <) (Map.lookup e dist)
                 ]
               dist' = Map.fromList updates `Map.union` dist
-              uv' = foldl' (\q (e, newDist) -> Set.insert (newDist, e) q) uv updates
+              uv' = uv `Set.union` Set.fromList [(nd, e) | (e, nd) <- updates]
            in case popValidMin dist' uv' of
-                Just (nextDist, nextNode, uv'') -> go (nextNode, nextDist, uv'', dist')
+                Just (nextDist, nextNode, uv'') -> go nextNode nextDist uv'' dist'
                 Nothing -> Nothing -- Target y is unreachable
 
     -- Recursively discard stale entries where d > best known distance
