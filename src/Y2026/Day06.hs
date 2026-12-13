@@ -5,7 +5,7 @@ module Y2026.Day06 (runner, LightGrid (..), findPoint) where
 import Data.List (find, minimumBy)
 import Data.Maybe (fromMaybe, listToMaybe)
 import Data.Ord (comparing)
-import Helpers.Graph (Graph, edgeCount, fromList, nodes, remove, shortestPath, size)
+import Helpers.Graph (Graph, edgeCount, fromListUnweighted, nodes, remove, shortestPath, size)
 import Helpers.Grid (Point (Point), (<+>), (<->))
 import Helpers.Parse (Parse (parser), char, sepBy, sepLines)
 import Helpers.Runner (DayRunner, Run (Answer2, rPart1, rPart2), mkRunner)
@@ -31,7 +31,7 @@ instance Parse GridInstruction where
   parser = GridInstruction <$> parser <* char '-' <*> parser `sepBy` char ','
 
 toGrid :: [GridInstruction] -> LightGrid
-toGrid instructions = LightGrid (fromList [(n, es) | GridInstruction n es <- instructions])
+toGrid instructions = LightGrid (fromListUnweighted [(n, es) | GridInstruction n es <- instructions])
 
 removeOuterEdge :: IntegerGraph -> IntegerGraph
 removeOuterEdge g =

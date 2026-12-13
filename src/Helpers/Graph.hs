@@ -5,23 +5,24 @@ import Data.List (minimumBy)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Ord (comparing)
-import Data.Set (Set)
-import qualified Data.Set as Set
 
-type SetMap a = Map a (Set a)
+type GraphMap a = Map a (Map a Integer)
 
-newtype Graph a = Graph (SetMap a) deriving (Show, Eq)
+newtype Graph a = Graph (GraphMap a) deriving (Show, Eq)
 
-insert :: (Ord a) => a -> [a] -> Map a (Set a) -> SetMap a
-insert node es g = foldr (addEdge node) (Map.insertWith Set.union node Set.empty g) es
+insert :: (Ord a) => a -> [(a, Integer)] -> GraphMap a -> GraphMap a
+insert node es g = foldr (uncurry (addEdge node)) (Map.insertWith Map.union node Map.empty g) es
 
-addEdge :: (Ord a) => a -> a -> SetMap a -> SetMap a
-addEdge e1 e2 = insertEdge e2 e1 . insertEdge e1 e2
+addEdge :: (Ord a) => a -> a -> Integer -> GraphMap a -> GraphMap a
+addEdge e1 e2 weight = insertEdge e2 e1 weight . insertEdge e1 e2 weight
   where
-    insertEdge a b = Map.insertWith Set.union a (Set.singleton b)
+    insertEdge a b w = Map.insertWith Map.union a (Map.fromList [(b, w)])
 
-fromList :: (Ord a) => [(a, [a])] -> Graph a
+fromList :: (Ord a) => [(a, [(a, Integer)])] -> Graph a
 fromList = Graph . foldr (uncurry insert) Map.empty
+
+fromListUnweighted :: (Ord a) => [(a, [a])] -> Graph a
+fromListUnweighted ns = fromList [(n, [(e, 1) | e <- ues]) | (n, ues) <- ns]
 
 size :: Graph a -> Int
 size (Graph g) = Map.size g
@@ -29,16 +30,16 @@ size (Graph g) = Map.size g
 nodes :: Graph a -> [a]
 nodes (Graph g) = Map.keys g
 
-edges :: (Ord a) => Graph a -> a -> Maybe (Set a)
-edges (Graph g) n = g Map.!? n
+edges :: (Ord a) => Graph a -> a -> Maybe [a]
+edges (Graph g) n = fmap Map.keys (g Map.!? n)
 
 edgeCount :: (Ord a) => Graph a -> a -> Int
-edgeCount g n = maybe 0 Set.size (edges g n)
+edgeCount g n = maybe 0 length (edges g n)
 
-removeInner :: (Ord a) => SetMap a -> a -> SetMap a
-removeInner g node = Map.delete node (foldl' removeEdge g (Map.findWithDefault Set.empty node g))
+removeInner :: (Ord a) => GraphMap a -> a -> GraphMap a
+removeInner g node = Map.delete node (foldl' removeEdge g (maybe [] Map.keys (g Map.!? node)))
   where
-    removeEdge g' e = Map.adjust (Set.delete node) e g'
+    removeEdge g' e = Map.adjust (Map.delete node) e g'
 
 remove :: (Ord a) => Graph a -> a -> Graph a
 remove (Graph g) node = Graph (removeInner g node)
@@ -76,6 +77,6 @@ shortestPath (Graph g) x y =
    in dst (snd (fst (until (\c -> fst (fst c) == y) findCandidate ((x, Dist 0), unvisited))))
   where
     findCandidate ((curr, currDist), uv) =
-      let uv' = foldr (Map.adjustWithKey (\_ d -> min (currDist + Dist 1) d)) uv (g Map.! curr)
+      let uv' = foldr (\(e, w) -> Map.adjustWithKey (\_ d -> min (currDist + Dist w) d) e) uv (Map.toList (g Map.! curr))
           (curr', currDist') = minimumBy (comparing snd) (Map.toList uv')
        in ((curr', currDist'), Map.delete curr' uv')
