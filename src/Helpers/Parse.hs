@@ -79,6 +79,9 @@ instance Parse Integer where
 instance Parse Int where
   parser = signed
 
+instance Parse Char where
+  parser = satisfy (const True)
+
 string :: String -> Parser String
 string = traverse char
 

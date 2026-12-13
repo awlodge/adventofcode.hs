@@ -99,7 +99,7 @@ findInputRanges (InstructionSet instructions) target =
     joinRanges rs = rs
 
 findInputs :: InstructionSet -> Integer -> [Integer]
-findInputs ins target = concatMap rangeToList (findInputRanges ins target)
+findInputs ins = concatMap rangeToList . findInputRanges ins
 
 countInputs :: InstructionSet -> Integer -> Integer
-countInputs ins target = sum $ map rangeSize (findInputRanges ins target)
+countInputs ins = sum . map rangeSize . findInputRanges ins
