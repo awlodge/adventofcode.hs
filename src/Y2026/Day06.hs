@@ -50,10 +50,13 @@ findPoint g (a, b, c) n =
 
 data CoordinateBase = CoordinateBase Integer Integer Int deriving (Show, Eq)
 
+findDistance :: IntegerGraph -> Integer -> Integer -> Int
+findDistance g start end = fromIntegral (fromMaybe (error ("No path from " ++ show start ++ " to " ++ show end)) (shortestPath g start end))
+
 coordinatesInBase :: IntegerGraph -> CoordinateBase -> Integer -> Point
 coordinatesInBase g (CoordinateBase base corner width) target =
-  let distFromBase = fromIntegral (shortestPath g base target)
-      distFromCorner = fromIntegral (shortestPath g corner target)
+  let distFromBase = findDistance g base target
+      distFromCorner = findDistance g corner target
    in Point ((width + distFromBase - distFromCorner) `div` 2) ((distFromBase + distFromCorner - width) `div` 2)
 
 corners :: IntegerGraph -> [Integer]
@@ -64,7 +67,7 @@ findBase g =
   let (base, cs) = case corners g of
         [] -> error "No corners in grid"
         (x : xs) -> (x, xs)
-      (corner, width) = minimumBy (comparing snd) (map (\c -> (c, fromIntegral (shortestPath g base c))) cs)
+      (corner, width) = minimumBy (comparing snd) (map (\c -> (c, findDistance g base c)) cs)
    in CoordinateBase base corner width
 
 transformations :: [Point -> Point]

@@ -2,6 +2,7 @@ module Helpers.Graph (Graph, fromList, fromListUnweighted, size, nodes, edges, e
 
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
+import Data.Maybe (mapMaybe)
 import qualified Data.Set as Set
 
 type GraphMap a = Map a (Map a Integer)
@@ -11,12 +12,14 @@ newtype Graph a = Graph (GraphMap a) deriving (Show, Eq)
 -- Insert a node with its neighbours into the graph.
 -- If a path to the node is already in the graph, replace it if the new path is shorter
 insert :: (Ord a) => a -> [(a, Integer)] -> GraphMap a -> GraphMap a
-insert node es g = foldr (uncurry (addEdge node)) (Map.insertWith (Map.unionWith min) node Map.empty g) es
+insert node es g = foldr (uncurry (addEdge node)) (Map.insertWith Map.union node Map.empty g) es
 
+-- Insert an edge into the graph.
+-- If the edge is already in the graph, replace it if the new weight is lower
 addEdge :: (Ord a) => a -> a -> Integer -> GraphMap a -> GraphMap a
 addEdge e1 e2 weight = insertEdge e2 e1 weight . insertEdge e1 e2 weight
   where
-    insertEdge a b w = Map.insertWith Map.union a (Map.singleton b w)
+    insertEdge a b w = Map.insertWith (Map.unionWith min) a (Map.singleton b w)
 
 fromList :: (Ord a) => [(a, [(a, Integer)])] -> Graph a
 fromList = Graph . foldr (uncurry insert) Map.empty
@@ -57,13 +60,27 @@ increaseDist :: Integer -> Distance -> Distance
 increaseDist _ Inf = Inf
 increaseDist x (Dist y) = Dist (x + y)
 
-shortestPath :: (Ord a) => Graph a -> a -> a -> Integer
+shortestPath :: (Ord a) => Graph a -> a -> a -> Maybe Integer
 shortestPath (Graph g) x y =
   let unvisited = Set.fromList [(Inf, n) | n <- Map.keys g, n /= x]
-      (_, d, _) = until (\(c, _, _) -> c == y) findCandidate (x, Dist 0, unvisited)
-   in dst d
+      -- Initialize all nodes to Inf, with start node x at Dist 0
+      distances = Map.insert x (Dist 0) $ Map.fromSet (const Inf) (Map.keysSet g)
+   in go (x, Dist 0, unvisited, distances)
   where
-    findCandidate (curr, currDist, uv) =
-      let uv' = Map.foldrWithKey (\e w -> Set.map (\(d, e') -> if e == e' then (min (increaseDist w currDist) d, e') else (d, e'))) uv (g Map.! curr)
-          ((currDist', curr'), uv'') = Set.deleteFindMin uv'
-       in (curr', currDist', uv'')
+    go (curr, currDist, uv, dist)
+      | curr == y = Just (dst currDist)
+      | otherwise =
+          let nbrs = map (\(e, w) -> (e, increaseDist w currDist)) (Map.toList (Map.findWithDefault Map.empty curr g))
+              updates = mapMaybe (\(e, w) -> Map.lookup e dist >>= \d -> if w < d then Just (e, w) else Nothing) nbrs
+              dist' = Map.fromList updates `Map.union` dist
+              uv' = foldl' (\q (e, newDist) -> Set.insert (newDist, e) q) uv updates
+           in case popValidMin dist' uv' of
+                Just (nextDist, nextNode, uv'') -> go (nextNode, nextDist, uv'', dist')
+                Nothing -> Nothing -- Target y is unreachable
+
+    -- Recursively discard stale entries where d > best known distance
+    popValidMin dist' q = case Set.minView q of
+      Nothing -> Nothing
+      Just ((d, u), qRest)
+        | d > (dist' Map.! u) -> popValidMin dist' qRest
+        | otherwise -> Just (d, u, qRest)
