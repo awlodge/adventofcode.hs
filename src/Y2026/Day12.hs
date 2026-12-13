@@ -1,5 +1,6 @@
 module Y2026.Day12 where
 
+import Data.Char (isSpace)
 import Data.Map (Map)
 import qualified Data.Map.Strict as Map
 import Helpers.Grid (Cell (charMap, fromChar, toChar), Grid)
@@ -20,17 +21,19 @@ newtype RoomKey = RoomKey Char deriving (Show, Eq, Ord)
 
 instance Cell RoomKey where
   toChar (RoomKey c) = c
-  fromChar = Just . RoomKey
+  fromChar c
+    | not (isSpace c) = Just (RoomKey c)
+    | otherwise = Nothing
 
 type RecursiveGrid = Grid RoomKey
 
-data Room = Room {roomKey :: RoomKey, mundaneMap :: MundaneGrid, recursiveMap :: RecursiveGrid}
+data Room = Room {roomKey :: RoomKey, recursiveMap :: RecursiveGrid, mundaneMap :: MundaneGrid}
   deriving (Show, Eq)
 
 instance Parse Room where
   parser = Room <$> parseKey <*> (string "\n\n" *> parser) <*> (string "\n\n" *> parser)
     where
-      parseKey = RoomKey <$> (string "Room: \"" *> parser <* string "\":")
+      parseKey = RoomKey <$> (string "Room \"" *> parser <* string "\":")
 
 newtype Rooms = Rooms (Map RoomKey Room) deriving (Show, Eq)
 
