@@ -1,8 +1,7 @@
 module Y2026.Day10 (runner, CrystalGrid, CrystalMaps (CrystalMaps), sumShortestPathsToShelter) where
 
-import Data.Maybe (mapMaybe)
-import qualified Data.Set as Set
-import Helpers.Grid (Cell (charMap), Grid, Point, at, findAll, move, primaryDirections, (<!>))
+import Data.Maybe (fromMaybe)
+import Helpers.Grid (Cell (charMap), Grid, Point, findAll, shortestPath, (<!>))
 import Helpers.Parse (Parse (parser), sepBy, string)
 import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
 
@@ -33,25 +32,13 @@ canMoveTo _ = True -- In the inputs robots are segregated, so no need to worry a
 
 type CrystalGrid = Grid Tile
 
-possibleMoves :: CrystalGrid -> Point -> [Point]
-possibleMoves g p = filter canReach (mapMaybe (\d -> move g d p) primaryDirections)
-  where
-    canReach q = maybe False canMoveTo (at g q)
-
 shortestPathToShelter :: CrystalGrid -> Point -> Integer
-shortestPathToShelter g start = getLength (until done inner (0, Set.empty, Set.singleton start))
+shortestPathToShelter g start =
+  fromMaybe
+    (error "No shelter found")
+    (shortestPath g canMoveTo found start)
   where
-    inner (stepCount, seen, frontier) =
-      let seen' = seen `Set.union` frontier
-          frontier' = Set.unions [next p seen' | p <- Set.toList frontier]
-       in (stepCount + 1, seen', frontier')
-    next p s = Set.fromList [x | x <- possibleMoves g p, not (Set.member x s)]
-    findShelter = Set.filter (\x -> g <!> x == Shelter)
-    done (_, _, frontier) = Set.null frontier || not (Set.null (findShelter frontier))
-    getLength (stepCount, _, frontier) =
-      if Set.null (findShelter frontier)
-        then error "No shelter found in the frontier"
-        else stepCount
+    found x = g <!> x == Shelter
 
 robots :: CrystalGrid -> [Point]
 robots = findAll (== Robot)

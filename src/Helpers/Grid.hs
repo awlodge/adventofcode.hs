@@ -30,6 +30,7 @@ module Helpers.Grid
     move,
     moveN,
     walkFrom,
+    shortestPath,
   )
 where
 
@@ -44,7 +45,8 @@ import Data.Array
     (!),
     (//),
   )
-import Data.Maybe (fromMaybe)
+import Data.Maybe (fromMaybe, mapMaybe)
+import qualified Data.Set as Set
 import Data.Tuple (swap)
 import Helpers.Display (Display (display))
 import Helpers.Parse (Parse (parser), char, satisfy, sepBy)
@@ -177,6 +179,23 @@ fromPointList inCell outCell ps = fromMap (\p -> if tr p `elem` ps then inCell e
 
 update :: Point -> a -> Grid a -> Grid a
 update p v (Grid arr) = Grid (arr // [(p, v)])
+
+shortestPath :: Grid a -> (a -> Bool) -> (Point -> Bool) -> Point -> Maybe Integer
+shortestPath g canMoveTo found start = getLength (until done inner (0, Set.empty, Set.singleton start))
+  where
+    inner (stepCount, seen, frontier) =
+      let seen' = seen `Set.union` frontier
+          frontier' = Set.unions [next p seen' | p <- Set.toList frontier]
+       in (stepCount + 1, seen', frontier')
+    next p s = Set.fromList [x | x <- moves p, not (Set.member x s)]
+    moves p = filter canReach (mapMaybe (\d -> move g d p) primaryDirections)
+      where
+        canReach q = maybe False canMoveTo (at g q)
+    done (_, _, frontier) = Set.null frontier || not (Set.null (Set.filter found frontier))
+    getLength (stepCount, _, frontier) =
+      if Set.null frontier
+        then Nothing
+        else Just stepCount
 
 instance (Cell a) => Parse (Grid a) where
   parser = rows >>= maybe empty pure . fromRows
