@@ -16,7 +16,7 @@ runner :: DayRunner
 runner = mkRunner @Rooms
 
 instance Run Rooms where
-  rPart1 rooms = shortestCrossing rooms (recurseExpand rooms (recursiveMap (roomT rooms)))
+  rPart1 rooms = shortestCrossing rooms (recurseExpand 1 rooms (RoomKey 'T'))
 
 newtype RoomKey = RoomKey Char deriving (Show, Eq, Ord)
 
@@ -76,9 +76,6 @@ instance Parse Rooms where
 lookupRoom :: RoomKey -> Rooms -> Room
 lookupRoom k (Rooms rooms) = rooms Map.! k
 
-roomT :: Rooms -> Room
-roomT = lookupRoom (RoomKey 'T')
-
 type DoorNode = (Point, Direction)
 
 type RoomGraph = Graph DoorNode
@@ -106,5 +103,8 @@ shortestCrossing rooms g =
     Point maxRow maxCol = maxPoint g
     leftNodes = [(Point r 0, West) | r <- [0 .. maxRow]]
 
-recurseExpand :: Rooms -> RecursiveGrid -> RecursiveGrid
-recurseExpand rooms = expandGrid (\k -> recursiveMap (k `lookupRoom` rooms))
+recurseExpand :: Integer -> Rooms -> RoomKey -> RecursiveGrid
+recurseExpand n rooms key
+  | n < 0 = error "Cannot expand negative times"
+  | n == 0 = recursiveMap (key `lookupRoom` rooms)
+  | otherwise = expandGrid (\k -> recursiveMap (k `lookupRoom` rooms)) (recurseExpand (n - 1) rooms key)

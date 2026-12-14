@@ -3,8 +3,7 @@ import Y2026.Day12
     ( Rooms,
       RecursiveGrid,
       shortestCrossing,
-      Room(recursiveMap),
-      roomT, recurseExpand )
+      recurseExpand, RoomKey(RoomKey) )
 import Test.Tasty.HUnit (Assertion, (@?=), testCase)
 import Test.Tasty (TestTree, testGroup)
 import Helpers.Parse (parse)
@@ -15,17 +14,18 @@ tests =
         "Day 12"
         [testGroup
             "Shortest Crossing"
-            [ testCase "Room T" $ testShortestCrossing testRooms (recursiveMap (roomT testRooms)) 40,
-              testCase "recurse (1) Room T" $ testShortestCrossing testRooms (recurseExpand testRooms (recursiveMap (roomT testRooms))) 222],
+            [ testCase "Room T" $ testShortestCrossing testRooms (recurseExpand 0 testRooms (RoomKey 'T')) 40,
+              testCase "recurse (1) Room T" $ testShortestCrossing testRooms (recurseExpand 1 testRooms (RoomKey 'T')) 222,
+              testCase "recurse (2) Room T" $ testShortestCrossing testRooms (recurseExpand 2 testRooms (RoomKey 'T')) 1168],
         testGroup
             "Recursive Expansion"
-            [testCase "Room T" $ testRecursiveExpansion testRooms (recursiveMap (roomT testRooms)) (parse singleExpansionT)]]
+            [testCase "Room T" $ testRecursiveExpansion testRooms (RoomKey 'T') (parse singleExpansionT)]]
 
 testShortestCrossing :: Rooms -> RecursiveGrid -> Integer -> Assertion
 testShortestCrossing rooms g expected = shortestCrossing rooms g @?= expected
 
-testRecursiveExpansion :: Rooms -> RecursiveGrid -> RecursiveGrid -> Assertion
-testRecursiveExpansion rooms g expected = recurseExpand rooms g @?= expected
+testRecursiveExpansion :: Rooms -> RoomKey -> RecursiveGrid -> Assertion
+testRecursiveExpansion rooms k expected = recurseExpand 1 rooms k @?= expected
 
 testRooms :: Rooms
 testRooms = parse testInput
