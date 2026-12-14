@@ -14,9 +14,9 @@ tests =
     testGroup
         "Day 12"
         [testGroup
-            "Shortest Crosing"
+            "Shortest Crossing"
             [ testCase "Room T" $ testShortestCrossing testRooms (recursiveMap (roomT testRooms)) 40,
-              testCase "Room T" $ testShortestCrossing testRooms (recurseExpand testRooms (recursiveMap (roomT testRooms))) 222],
+              testCase "recurse (1) Room T" $ testShortestCrossing testRooms (recurseExpand testRooms (recursiveMap (roomT testRooms))) 222],
         testGroup
             "Recursive Expansion"
             [testCase "Room T" $ testRecursiveExpansion testRooms (recursiveMap (roomT testRooms)) (parse singleExpansionT)]]

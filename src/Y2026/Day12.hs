@@ -53,9 +53,7 @@ shortestPathFrom dStart dEnd g = shortestPath g canMoveTo (== door dEnd g) (door
 connections :: MundaneGrid -> [((Direction, Direction), Integer)]
 connections g = mapMaybe connection [(North, East), (North, South), (North, West), (East, South), (East, West), (South, West)]
   where
-    connection (d1, d2) = case shortestPathFrom d1 d2 g of
-      Just x -> Just ((d1, d2), x)
-      Nothing -> Nothing
+    connection (d1, d2) = (,) (d1, d2) <$> shortestPathFrom d1 d2 g
 
 type RecursiveGrid = Grid RoomKey
 
@@ -66,16 +64,6 @@ instance Parse Room where
   parser = Room <$> parseKey <*> (string "\n\n" *> parser) <*> (string "\n\n" *> parser)
     where
       parseKey = RoomKey <$> (string "Room \"" *> parser <* string "\":")
-
-buildNodes :: RecursiveGrid -> Point -> Room -> [(DoorNode, [(DoorNode, Integer)])]
-buildNodes g p room = [((p, d), edgesFrom d) | d <- primaryDirections]
-  where
-    conns = connections (mundaneMap room)
-    edgesFrom d = innerEdges d ++ outerEdges d
-    innerEdges d = [((p, if d1 == d then d2 else d1), w) | ((d1, d2), w) <- conns, d1 == d || d2 == d]
-    outerEdges d = case move g d p of
-      Just q -> [((q, opposite d), 1)]
-      Nothing -> []
 
 newtype Rooms = Rooms (Map RoomKey Room) deriving (Show, Eq)
 
@@ -96,7 +84,17 @@ type DoorNode = (Point, Direction)
 type RoomGraph = Graph DoorNode
 
 makeRoomGraph :: Rooms -> RecursiveGrid -> RoomGraph
-makeRoomGraph (Rooms rooms) g = fromList $ concat [buildNodes g p (rooms Map.! k) | (p, k) <- walk g]
+makeRoomGraph (Rooms rooms) g = fromList $ concat [buildNodes p k | (p, k) <- walk g]
+  where
+    connMap = Map.fromList [(k, connections (mundaneMap (rooms Map.! k))) | k <- Map.keys rooms]
+    buildNodes p key = [((p, d), edgesFrom d) | d <- primaryDirections]
+      where
+        conns = connMap Map.! key
+        edgesFrom d = innerEdges d ++ outerEdges d
+        innerEdges d = [((p, d2), w) | ((d1, d2), w) <- conns, d1 == d]
+        outerEdges d = case move g d p of
+          Just q -> [((q, opposite d), 1)]
+          Nothing -> []
 
 shortestCrossing :: Rooms -> RecursiveGrid -> Integer
 shortestCrossing rooms g =

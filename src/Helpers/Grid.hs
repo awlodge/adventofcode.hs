@@ -178,6 +178,7 @@ fromPointList inCell outCell ps = fromMap (\p -> if tr p `elem` ps then inCell e
     rows = maximum [r | (Point r _) <- ps] - minRow + 1
     cols = maximum [c | (Point _ c) <- ps] - minCol + 1
 
+-- Assumes grid starts from (0,0) and every inner grid has the same size
 expandGrid :: (Cell a) => (a -> Grid a) -> Grid a -> Grid a
 expandGrid f g = fromMap newMap rows cols
   where
