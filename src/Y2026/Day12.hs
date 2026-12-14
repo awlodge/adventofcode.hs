@@ -6,8 +6,17 @@ import Data.Foldable (find)
 import Data.Map (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (fromMaybe, mapMaybe)
-import Helpers.Grid (Cell (charMap, fromChar, toChar), Direction (East, North, South, West), Grid, Point (Point), maxPoint, shortestPath, (<!>))
+import Helpers.Graph (Graph, fromList)
+import qualified Helpers.Graph as Graph
+import Helpers.Grid (Cell (charMap, fromChar, toChar), Direction (East, North, South, West), Grid, Point (Point), maxPoint, move, opposite, primaryDirections, shortestPath, walk, (<!>))
 import Helpers.Parse (Parse (parser), sepBy, string)
+import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
+
+runner :: DayRunner
+runner = mkRunner @Rooms
+
+instance Run Rooms where
+  rPart1 rooms = shortestCrossing rooms (recursiveMap (roomT rooms))
 
 newtype RoomKey = RoomKey Char deriving (Show, Eq, Ord)
 
@@ -58,13 +67,43 @@ instance Parse Room where
     where
       parseKey = RoomKey <$> (string "Room \"" *> parser <* string "\":")
 
+buildNodes :: RecursiveGrid -> Point -> Room -> [(DoorNode, [(DoorNode, Integer)])]
+buildNodes g p room = [((p, d), edgesFrom d) | d <- primaryDirections]
+  where
+    conns = connections (mundaneMap room)
+    edgesFrom d = innerEdges d ++ outerEdges d
+    innerEdges d = [((p, if d1 == d then d2 else d1), w) | ((d1, d2), w) <- conns, d1 == d || d2 == d]
+    outerEdges d = case move g d p of
+      Just q -> [((q, opposite d), 1)]
+      Nothing -> []
+
 newtype Rooms = Rooms (Map RoomKey Room) deriving (Show, Eq)
 
 fromRoomList :: [Room] -> Rooms
 fromRoomList rooms = Rooms (Map.fromList [(roomKey r, r) | r <- rooms])
 
+instance Parse Rooms where
+  parser = fromRoomList <$> (parser `sepBy` string "\n\n\n")
+
 lookupRoom :: RoomKey -> Rooms -> Maybe Room
 lookupRoom k (Rooms rooms) = Map.lookup k rooms
 
-instance Parse Rooms where
-  parser = fromRoomList <$> (parser `sepBy` string "\n\n\n")
+roomT :: Rooms -> Room
+roomT = fromMaybe (error "No room T!") . lookupRoom (RoomKey 'T')
+
+type DoorNode = (Point, Direction)
+
+type RoomGraph = Graph DoorNode
+
+makeRoomGraph :: Rooms -> RecursiveGrid -> RoomGraph
+makeRoomGraph (Rooms rooms) g = fromList $ concat [buildNodes g p (rooms Map.! k) | (p, k) <- walk g]
+
+shortestCrossing :: Rooms -> RecursiveGrid -> Integer
+shortestCrossing rooms g =
+  let graph = makeRoomGraph rooms g
+   in fromMaybe (error "No crossing found!") $ Graph.shortestPath onRightSide leftNodes graph
+  where
+    onRightSide (Point _ c, East) = c == maxCol
+    onRightSide _ = False
+    Point maxRow maxCol = maxPoint g
+    leftNodes = [(Point r 0, West) | r <- [0 .. maxRow]]

@@ -49,23 +49,23 @@ remove :: (Ord a) => Graph a -> a -> Graph a
 remove (Graph g) node = Graph (removeInner g node)
 
 -- Assumes all weights are non-negative
-shortestPath :: (Ord a) => Graph a -> a -> a -> Maybe Integer
-shortestPath (Graph g) start target = go start 0 Set.empty (Map.singleton start 0)
+shortestPath :: (Ord a) => (a -> Bool) -> [a] -> Graph a -> Maybe Integer
+shortestPath found startPoints (Graph g) =
+  loop (Set.fromList [(0, s) | s <- startPoints]) (Map.fromList [(s, 0) | s <- startPoints])
   where
-    go curr currDist uv dist
-      | curr == target = Just currDist
-      | otherwise =
-          let updates =
-                [ (e, nd)
-                | (e, w) <- Map.toList (Map.findWithDefault Map.empty curr g),
-                  let nd = w + currDist,
-                  maybe True (nd <) (Map.lookup e dist)
-                ]
-              dist' = Map.fromList updates `Map.union` dist
-              uv' = uv `Set.union` Set.fromList [(nd, e) | (e, nd) <- updates]
-           in case popValidMin dist' uv' of
-                Just (nextDist, nextNode, uv'') -> go nextNode nextDist uv'' dist'
-                Nothing -> Nothing -- Target is unreachable
+    loop uv dist = popValidMin dist uv >>= \(d, curr, uv') -> visit curr d uv' dist
+    visit curr currDist uv dist
+      | found curr = Just currDist
+      | otherwise = loop uv' dist'
+      where
+        updates =
+          [ (e, nd)
+          | (e, w) <- Map.toList (Map.findWithDefault Map.empty curr g),
+            let nd = w + currDist,
+            maybe True (nd <) (Map.lookup e dist)
+          ]
+        dist' = Map.fromList updates `Map.union` dist
+        uv' = uv `Set.union` Set.fromList [(nd, e) | (e, nd) <- updates]
 
     -- Recursively discard stale entries where d > best known distance
     popValidMin dist' q = case Set.minView q of

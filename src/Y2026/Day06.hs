@@ -51,7 +51,12 @@ findPoint g (a, b, c) n =
 data CoordinateBase = CoordinateBase Integer Integer Int deriving (Show, Eq)
 
 findDistance :: IntegerGraph -> Integer -> Integer -> Int
-findDistance g start end = fromIntegral (fromMaybe (error ("No path from " ++ show start ++ " to " ++ show end)) (shortestPath g start end))
+findDistance g start end =
+  fromIntegral
+    ( fromMaybe
+        (error ("No path from " ++ show start ++ " to " ++ show end))
+        (shortestPath (== end) [start] g)
+    )
 
 coordinatesInBase :: IntegerGraph -> CoordinateBase -> Integer -> Point
 coordinatesInBase g (CoordinateBase base corner width) target =

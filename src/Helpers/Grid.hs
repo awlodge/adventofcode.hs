@@ -79,7 +79,7 @@ midpoint (Point x1 y1) (Point x2 y2)
 project :: Point -> Point -> Point
 project p q = sMul 2 p <-> q
 
-data Direction = North | NorthEast | East | SouthEast | South | SouthWest | West | NorthWest deriving (Show, Eq, Enum, Bounded)
+data Direction = North | NorthEast | East | SouthEast | South | SouthWest | West | NorthWest deriving (Show, Eq, Enum, Bounded, Ord)
 
 primaryDirections :: [Direction]
 primaryDirections = [North, East, South, West]
