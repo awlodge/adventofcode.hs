@@ -1,9 +1,13 @@
 module Y2026.TestDay12 where
-import Y2026.Day12 (Rooms, RoomKey(RoomKey), RecursiveGrid, shortestCrossing, Room (recursiveMap), lookupRoom)
+import Y2026.Day12
+    ( Rooms,
+      RecursiveGrid,
+      shortestCrossing,
+      Room(recursiveMap),
+      roomT, recurseExpand )
 import Test.Tasty.HUnit (Assertion, (@?=), testCase)
 import Test.Tasty (TestTree, testGroup)
 import Helpers.Parse (parse)
-import Data.Maybe (fromMaybe)
 
 tests :: TestTree
 tests =
@@ -11,16 +15,20 @@ tests =
         "Day 12"
         [testGroup
             "Shortest Crosing"
-            [testCase "Room T" $ testShortestCrossing testRooms (recursiveMap roomT) 40]]
+            [ testCase "Room T" $ testShortestCrossing testRooms (recursiveMap (roomT testRooms)) 40,
+              testCase "Room T" $ testShortestCrossing testRooms (recurseExpand testRooms (recursiveMap (roomT testRooms))) 222],
+        testGroup
+            "Recursive Expansion"
+            [testCase "Room T" $ testRecursiveExpansion testRooms (recursiveMap (roomT testRooms)) (parse singleExpansionT)]]
 
 testShortestCrossing :: Rooms -> RecursiveGrid -> Integer -> Assertion
 testShortestCrossing rooms g expected = shortestCrossing rooms g @?= expected
 
+testRecursiveExpansion :: Rooms -> RecursiveGrid -> RecursiveGrid -> Assertion
+testRecursiveExpansion rooms g expected = recurseExpand rooms g @?= expected
+
 testRooms :: Rooms
 testRooms = parse testInput
-
-roomT :: Room
-roomT = fromMaybe (error "No Room T in test input") $ lookupRoom (RoomKey 'T') testRooms
 
 testInput :: String
 testInput =
@@ -83,4 +91,34 @@ testInput =
     ..#..
     ##..#
     ##.##
+    """
+
+singleExpansionT :: String
+singleExpansionT =
+    """
+    9222992299t9tt9t9tt992229
+    ttt9t222t29t2tt9t2ttttt9t
+    t2ttt222t2t9t9tt9t9tt2ttt
+    t9t299t222tt22ttt22tt9t29
+    9tt9t292299tt299tt299tt9t
+    92299922299229992229t9tt9
+    222t2ttt9t222t2ttt9t9t2tt
+    222t2t2ttt222t2t2tttt9t9t
+    9t222t9t299t222t9t29tt22t
+    292299tt9t292299tt9t9tt29
+    92tt992tt9t9tt99229992tt9
+    2929t2929t9t2tt222t22929t
+    TTt2TTTt2Tt9t9t222t2TTt2T
+    ttt29ttt29tt22t9t222ttt29
+    99t9t99t9t9tt292922999t9t
+    t9tt9t9tt9t9tt99229992229
+    9t2tt9t2tt9t2tt222t2ttt9t
+    t9t9tt9t9tt9t9t222t2t2ttt
+    tt22ttt22ttt22t9t222t9t29
+    9tt299tt299tt29292299tt9t
+    9222992229t9tt992229t9tt9
+    ttt9tttt9t9t2ttttt9t9t2tt
+    t2tttt2tttt9t9tt2tttt9t9t
+    t9t29t9t29tt22tt9t29tt22t
+    9tt9t9tt9t9tt299tt9t9tt29
     """

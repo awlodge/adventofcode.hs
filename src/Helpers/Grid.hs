@@ -20,6 +20,7 @@ module Helpers.Grid
     fromMapBnds,
     mapGrid,
     fromPointList,
+    expandGrid,
     update,
     maxPoint,
     inside,
@@ -176,6 +177,19 @@ fromPointList inCell outCell ps = fromMap (\p -> if tr p `elem` ps then inCell e
     tr (Point r c) = Point (r + minRow) (c + minCol)
     rows = maximum [r | (Point r _) <- ps] - minRow + 1
     cols = maximum [c | (Point _ c) <- ps] - minCol + 1
+
+expandGrid :: (Cell a) => (a -> Grid a) -> Grid a -> Grid a
+expandGrid f g = fromMap newMap rows cols
+  where
+    Point innerRows innerCols = maxPoint (f (g <!> Point 0 0))
+    Point outerRows outerCols = maxPoint g
+    rows = (innerRows + 1) * (outerRows + 1)
+    cols = (innerCols + 1) * (outerCols + 1)
+    newMap (Point r c) =
+      let (outerRow, innerRow) = r `divMod` (innerRows + 1)
+          (outerCol, innerCol) = c `divMod` (innerCols + 1)
+          outerVal = g <!> Point outerRow outerCol
+       in f outerVal <!> Point innerRow innerCol
 
 update :: Point -> a -> Grid a -> Grid a
 update p v (Grid arr) = Grid (arr // [(p, v)])

@@ -8,7 +8,7 @@ import qualified Data.Map.Strict as Map
 import Data.Maybe (fromMaybe, mapMaybe)
 import Helpers.Graph (Graph, fromList)
 import qualified Helpers.Graph as Graph
-import Helpers.Grid (Cell (charMap, fromChar, toChar), Direction (East, North, South, West), Grid, Point (Point), maxPoint, move, opposite, primaryDirections, shortestPath, walk, (<!>))
+import Helpers.Grid (Cell (charMap, fromChar, toChar), Direction (East, North, South, West), Grid, Point (Point), expandGrid, maxPoint, move, opposite, primaryDirections, shortestPath, walk, (<!>))
 import Helpers.Parse (Parse (parser), sepBy, string)
 import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
 
@@ -16,7 +16,7 @@ runner :: DayRunner
 runner = mkRunner @Rooms
 
 instance Run Rooms where
-  rPart1 rooms = shortestCrossing rooms (recursiveMap (roomT rooms))
+  rPart1 rooms = shortestCrossing rooms (recurseExpand rooms (recursiveMap (roomT rooms)))
 
 newtype RoomKey = RoomKey Char deriving (Show, Eq, Ord)
 
@@ -85,11 +85,11 @@ fromRoomList rooms = Rooms (Map.fromList [(roomKey r, r) | r <- rooms])
 instance Parse Rooms where
   parser = fromRoomList <$> (parser `sepBy` string "\n\n\n")
 
-lookupRoom :: RoomKey -> Rooms -> Maybe Room
-lookupRoom k (Rooms rooms) = Map.lookup k rooms
+lookupRoom :: RoomKey -> Rooms -> Room
+lookupRoom k (Rooms rooms) = rooms Map.! k
 
 roomT :: Rooms -> Room
-roomT = fromMaybe (error "No room T!") . lookupRoom (RoomKey 'T')
+roomT = lookupRoom (RoomKey 'T')
 
 type DoorNode = (Point, Direction)
 
@@ -107,3 +107,6 @@ shortestCrossing rooms g =
     onRightSide _ = False
     Point maxRow maxCol = maxPoint g
     leftNodes = [(Point r 0, West) | r <- [0 .. maxRow]]
+
+recurseExpand :: Rooms -> RecursiveGrid -> RecursiveGrid
+recurseExpand rooms = expandGrid (\k -> recursiveMap (k `lookupRoom` rooms))
