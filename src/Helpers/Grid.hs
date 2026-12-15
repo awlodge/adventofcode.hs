@@ -48,7 +48,7 @@ import Data.Array
     (//),
   )
 import Data.Map (Map)
-import qualified Data.Map as Map
+import qualified Data.Map.Strict as Map
 import Data.Maybe (fromMaybe, mapMaybe)
 import qualified Data.Set as Set
 import Data.Tuple (swap)
@@ -198,6 +198,11 @@ expandGrid f g = fromMap newMap rows cols
 update :: Point -> a -> Grid a -> Grid a
 update p v (Grid arr) = Grid (arr // [(p, v)])
 
+neighboursWhere :: (a -> Bool) -> Grid a -> Point -> [Point]
+neighboursWhere canMoveTo g p = filter canReach (mapMaybe (\d -> move g d p) primaryDirections)
+  where
+    canReach q = maybe False canMoveTo (at g q)
+
 shortestPath :: Grid a -> (a -> Bool) -> (Point -> Bool) -> Point -> Maybe Integer
 shortestPath g canMoveTo found start = getLength (until done inner (0, Set.empty, Set.singleton start))
   where
@@ -206,9 +211,7 @@ shortestPath g canMoveTo found start = getLength (until done inner (0, Set.empty
           frontier' = Set.unions [next p seen' | p <- Set.toList frontier]
        in (stepCount + 1, seen', frontier')
     next p s = Set.fromList [x | x <- moves p, not (Set.member x s)]
-    moves p = filter canReach (mapMaybe (\d -> move g d p) primaryDirections)
-      where
-        canReach q = maybe False canMoveTo (at g q)
+    moves = neighboursWhere canMoveTo g
     done (_, _, frontier) = Set.null frontier || not (Set.null (Set.filter found frontier))
     getLength (stepCount, _, frontier) =
       if Set.null frontier
@@ -223,9 +226,7 @@ distancesFrom g canMoveTo startPoints = getMap (until done inner (0, Map.empty, 
           frontier' = Set.unions [next p mappedPoints' | p <- Set.toList frontier]
        in (stepCount + 1, mappedPoints', frontier')
     next p s = Set.fromList [x | x <- moves p, not (Map.member x s)]
-    moves p = filter canReach (mapMaybe (\d -> move g d p) primaryDirections)
-      where
-        canReach q = maybe False canMoveTo (at g q)
+    moves = neighboursWhere canMoveTo g
     done (_, _, frontier) = Set.null frontier
     getMap (_, m, _) = m
 

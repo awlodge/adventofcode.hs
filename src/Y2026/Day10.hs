@@ -1,9 +1,9 @@
 module Y2026.Day10 (runner, CrystalGrid, CrystalMaps (CrystalMaps), sumShortestPathsToShelter, shortestPathsToShelterMovingAllRobots) where
 
+import Data.Map (Map)
 import qualified Data.Map.Strict as Map
-import Data.Maybe (fromMaybe)
 import qualified Data.Set as Set
-import Helpers.Grid (Cell (charMap), Grid, Point, distancesFrom, findAll, move, primaryDirections, shortestPath, (<!>))
+import Helpers.Grid (Cell (charMap), Grid, Point, distancesFrom, findAll, move, primaryDirections, (<!>))
 import Helpers.Parse (Parse (parser), sepBy, string)
 import Helpers.Runner (DayRunner, Run (rPart1, rPart2), mkRunner)
 
@@ -35,25 +35,20 @@ canMoveTo _ = True -- In the inputs robots are segregated, so no need to worry a
 
 type CrystalGrid = Grid Tile
 
-shortestPathToShelter :: CrystalGrid -> Point -> Integer
-shortestPathToShelter g start =
-  fromMaybe
-    (error "No shelter found")
-    (shortestPath g canMoveTo found start)
-  where
-    found x = g <!> x == Shelter
-
 robots :: CrystalGrid -> [Point]
 robots = findAll (== Robot)
 
+shelterDistances :: CrystalGrid -> Map Point Integer
+shelterDistances g = distancesFrom g canMoveTo (findAll (== Shelter) g)
+
 sumShortestPathsToShelter :: CrystalGrid -> Integer
-sumShortestPathsToShelter g = sum (map (shortestPathToShelter g) (robots g))
+sumShortestPathsToShelter g = sum [shelterDistances g Map.! r | r <- robots g]
 
 shortestPathsToShelterMovingAllRobots :: CrystalGrid -> Integer
 shortestPathsToShelterMovingAllRobots g = search (Set.singleton (h start, 0, start)) (Map.singleton start 0)
   where
     start = robots g
-    dists = distancesFrom g canMoveTo (findAll (== Shelter) g)
+    dists = shelterDistances g
     h state = maximum [dists Map.! p | p <- state]
     search queue best = case Set.minView queue of
       Nothing -> error "No paths found!" -- no reachable goal
@@ -64,9 +59,7 @@ shortestPathsToShelterMovingAllRobots g = search (Set.singleton (h start, 0, sta
         where
           stepCount' = stepCount + 1
           sts' = filter isBetter (moves st)
-          isBetter s = case Map.lookup s best of
-            Just n -> stepCount' < n
-            Nothing -> True
+          isBetter s = maybe True (stepCount' <) (Map.lookup s best)
           queue' = rest `Set.union` Set.fromList [(stepCount' + h st', stepCount', st') | st' <- sts']
           best' = Map.fromList [(st', stepCount') | st' <- sts'] `Map.union` best
     moves ps = map (moveAll ps) primaryDirections
@@ -74,4 +67,4 @@ shortestPathsToShelterMovingAllRobots g = search (Set.singleton (h start, 0, sta
     tryMove d p = case move g d p of
       Just q -> if canMoveTo (g <!> q) then q else p
       Nothing -> p
-    allOnShelters ps = all (== Shelter) [g <!> p | p <- ps]
+    allOnShelters st = h st == 0
