@@ -32,6 +32,7 @@ module Helpers.Grid
     moveN,
     walkFrom,
     shortestPath,
+    distancesFrom,
   )
 where
 
@@ -46,6 +47,8 @@ import Data.Array
     (!),
     (//),
   )
+import Data.Map (Map)
+import qualified Data.Map as Map
 import Data.Maybe (fromMaybe, mapMaybe)
 import qualified Data.Set as Set
 import Data.Tuple (swap)
@@ -211,6 +214,20 @@ shortestPath g canMoveTo found start = getLength (until done inner (0, Set.empty
       if Set.null frontier
         then Nothing
         else Just stepCount
+
+distancesFrom :: Grid a -> (a -> Bool) -> [Point] -> Map Point Integer
+distancesFrom g canMoveTo startPoints = getMap (until done inner (0, Map.empty, Set.fromList startPoints))
+  where
+    inner (stepCount, mappedPoints, frontier) =
+      let mappedPoints' = Map.fromList [(x, stepCount) | x <- Set.toList frontier] `Map.union` mappedPoints
+          frontier' = Set.unions [next p mappedPoints' | p <- Set.toList frontier]
+       in (stepCount + 1, mappedPoints', frontier')
+    next p s = Set.fromList [x | x <- moves p, not (Map.member x s)]
+    moves p = filter canReach (mapMaybe (\d -> move g d p) primaryDirections)
+      where
+        canReach q = maybe False canMoveTo (at g q)
+    done (_, _, frontier) = Set.null frontier
+    getMap (_, m, _) = m
 
 instance (Cell a) => Parse (Grid a) where
   parser = rows >>= maybe empty pure . fromRows
