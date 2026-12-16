@@ -1,31 +1,43 @@
-module Y2026.TestDay12 where
-import Y2026.Day12
-    ( Rooms,
-      RecursiveGrid,
-      shortestCrossing,
-      recurseExpand, RoomKey(RoomKey) )
-import Test.Tasty.HUnit (Assertion, (@?=), testCase)
-import Test.Tasty (TestTree, testGroup)
+module Y2026.TestDay12 (tests) where
+
+import Helpers.Grid (primaryDirectionPairs)
 import Helpers.Parse (parse)
+import Test.Tasty (TestTree, testGroup)
+import Test.Tasty.HUnit (Assertion, testCase, (@?=))
+import Y2026.Day12
+  ( RoomGraph,
+    RoomKey (RoomKey),
+    Rooms,
+    recurseExpand,
+    roomKeys,
+    shortestCrossing,
+    shortestPathBetweenMidpointsOfSides,
+    shortestPathBetweenSides,
+  )
+import Y2026.TestRunner (Part (Part1), dayTestGroup, int)
 
 tests :: TestTree
 tests =
-    testGroup
-        "Day 12"
-        [testGroup
-            "Shortest Crossing"
-            [ testCase "Room T" $ testShortestCrossing testRooms (recurseExpand 0 testRooms (RoomKey 'T')) 40,
-              testCase "recurse (1) Room T" $ testShortestCrossing testRooms (recurseExpand 1 testRooms (RoomKey 'T')) 222,
-              testCase "recurse (2) Room T" $ testShortestCrossing testRooms (recurseExpand 2 testRooms (RoomKey 'T')) 1168],
-        testGroup
-            "Recursive Expansion"
-            [testCase "Room T" $ testRecursiveExpansion testRooms (RoomKey 'T') (parse singleExpansionT)]]
+  testGroup
+    "Day 12"
+    [ dayTestGroup 12 [int Part1 testInput 19472200],
+      testGroup
+        "Shortest Crossing"
+        [ testCase ("recurse (" ++ show n ++ ") Room T") (testShortestCrossing (recurseExpand n testRooms (RoomKey 'T')) expected)
+        | (n, expected) <- zip [0 .. 8] [40, 222, 1168, 6006, 30520, 154062, 774688, 3886566, 19472200]
+        ],
+      testGroup
+        "Compare Shortest Crossings"
+        [testGroup ("recurse (" ++ show n ++ ")") [testGroup (show k) (compareShortestCrossings (recurseExpand n testRooms k)) | k <- roomKeys testRooms] | n <- [1 .. 8]]
+    ]
 
-testShortestCrossing :: Rooms -> RecursiveGrid -> Integer -> Assertion
-testShortestCrossing rooms g expected = shortestCrossing rooms g @?= expected
+testShortestCrossing :: RoomGraph -> Integer -> Assertion
+testShortestCrossing graph expected = shortestCrossing graph @?= expected
 
-testRecursiveExpansion :: Rooms -> RoomKey -> RecursiveGrid -> Assertion
-testRecursiveExpansion rooms k expected = recurseExpand 1 rooms k @?= expected
+compareShortestCrossings :: RoomGraph -> [TestTree]
+compareShortestCrossings graph = [testCase (show s ++ " -> " ++ show e) (comp s e) | (s, e) <- primaryDirectionPairs]
+  where
+    comp startSide endSide = shortestPathBetweenSides startSide endSide graph @?= shortestPathBetweenMidpointsOfSides startSide endSide graph
 
 testRooms :: Rooms
 testRooms = parse testInput
@@ -91,34 +103,4 @@ testInput =
     ..#..
     ##..#
     ##.##
-    """
-
-singleExpansionT :: String
-singleExpansionT =
-    """
-    9222992299t9tt9t9tt992229
-    ttt9t222t29t2tt9t2ttttt9t
-    t2ttt222t2t9t9tt9t9tt2ttt
-    t9t299t222tt22ttt22tt9t29
-    9tt9t292299tt299tt299tt9t
-    92299922299229992229t9tt9
-    222t2ttt9t222t2ttt9t9t2tt
-    222t2t2ttt222t2t2tttt9t9t
-    9t222t9t299t222t9t29tt22t
-    292299tt9t292299tt9t9tt29
-    92tt992tt9t9tt99229992tt9
-    2929t2929t9t2tt222t22929t
-    TTt2TTTt2Tt9t9t222t2TTt2T
-    ttt29ttt29tt22t9t222ttt29
-    99t9t99t9t9tt292922999t9t
-    t9tt9t9tt9t9tt99229992229
-    9t2tt9t2tt9t2tt222t2ttt9t
-    t9t9tt9t9tt9t9t222t2t2ttt
-    tt22ttt22ttt22t9t222t9t29
-    9tt299tt299tt29292299tt9t
-    9222992229t9tt992229t9tt9
-    ttt9tttt9t9t2ttttt9t9t2tt
-    t2tttt2tttt9t9tt2tttt9t9t
-    t9t29t9t29tt22tt9t29tt22t
-    9tt9t9tt9t9tt299tt9t9tt29
     """

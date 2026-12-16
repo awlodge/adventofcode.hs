@@ -1,4 +1,4 @@
-module Helpers.Graph (Graph, fromList, fromListUnweighted, size, nodes, edges, edgeCount, neighbours, remove, shortestPath) where
+module Helpers.Graph (Graph, fromList, fromListUnweighted, size, nodes, edges, edgeCount, neighbours, maxNode, remove, shortestPath) where
 
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
@@ -39,6 +39,9 @@ edgeCount (Graph g) n = maybe 0 Map.size (g Map.!? n)
 
 neighbours :: (Ord a) => Graph a -> a -> [(a, Integer)]
 neighbours (Graph g) n = maybe [] Map.toList (g Map.!? n)
+
+maxNode :: (Ord a) => Graph a -> a
+maxNode = maximum . nodes
 
 removeInner :: (Ord a) => GraphMap a -> a -> GraphMap a
 removeInner g node = Map.delete node (foldl' removeEdge g (maybe [] Map.keys (g Map.!? node)))

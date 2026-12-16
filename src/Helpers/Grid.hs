@@ -10,6 +10,7 @@ module Helpers.Grid
     project,
     Direction (..),
     primaryDirections,
+    primaryDirectionPairs,
     toPoint,
     plusD,
     offset,
@@ -87,6 +88,9 @@ data Direction = North | NorthEast | East | SouthEast | South | SouthWest | West
 
 primaryDirections :: [Direction]
 primaryDirections = [North, East, South, West]
+
+primaryDirectionPairs :: [(Direction, Direction)]
+primaryDirectionPairs = [(North, East), (North, South), (North, West), (East, South), (East, West), (South, West)]
 
 toPoint :: Direction -> Point
 toPoint North = Point (-1) 0
