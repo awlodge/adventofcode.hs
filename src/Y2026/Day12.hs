@@ -11,15 +11,15 @@ module Y2026.Day12
   )
 where
 
-import Data.Array (Ix (range))
 import Data.Char (isSpace)
 import Data.Foldable (find)
 import Data.Map (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (fromMaybe, mapMaybe)
-import Helpers.Graph (Graph, fromList, maxNode)
+import qualified Data.Set as Set
+import Helpers.Graph (Graph, fromList)
 import qualified Helpers.Graph as Graph
-import Helpers.Grid (Cell (charMap, fromChar, toChar), Direction (East, North, South, West), Grid, Point (Point), maxPoint, move, opposite, primaryDirectionPairs, primaryDirections, shortestPath, walk, (<!>))
+import Helpers.Grid (Cell (charMap, fromChar, toChar), Direction (East, North, South, West), Grid, Point (Point), edgePoints, maxPoint, move, opposite, primaryDirectionPairs, primaryDirections, shortestPath, walk, (<!>))
 import Helpers.Parse (Parse (parser), sepBy, string)
 import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
 
@@ -48,25 +48,12 @@ canMoveTo = (== Space)
 type MundaneGrid = Grid Tile
 
 door :: Direction -> MundaneGrid -> Point
-door d g = fromMaybe (error ("No door on side " ++ show d)) (find (\p -> g <!> p == Space) edges)
-  where
-    edges = case d of
-      North -> range (Point 0 0, Point 0 maxCol)
-      East -> range (Point 0 maxCol, Point maxRow maxCol)
-      South -> range (Point maxRow 0, Point maxRow maxCol)
-      West -> range (Point 0 0, Point maxRow 0)
-      _ -> []
-    Point maxRow maxCol = maxPoint g
+door d g = fromMaybe (error ("No door on side " ++ show d)) (find (\p -> g <!> p == Space) (edgePoints d g))
 
 shortestPathFrom :: Direction -> Direction -> MundaneGrid -> Maybe Integer
 shortestPathFrom dStart dEnd g = shortestPath g canMoveTo (== door dEnd g) (door dStart g)
 
 type RoomGraphEdge = ((Direction, Direction), Integer)
-
-connections :: MundaneGrid -> [RoomGraphEdge]
-connections g = mapMaybe connection primaryDirectionPairs
-  where
-    connection (d1, d2) = (,) (d1, d2) <$> shortestPathFrom d1 d2 g
 
 type RecursiveGrid = Grid RoomKey
 
@@ -94,15 +81,23 @@ roomMap f (Rooms rooms) = Map.map f rooms
 
 type DoorNode = (Point, Direction)
 
-type RoomGraph = Graph DoorNode
+sideDoors :: Point -> Direction -> [DoorNode]
+sideDoors (Point maxRow maxCol) d = case d of
+  North -> [(Point 0 c, North) | c <- [0 .. maxCol]]
+  East -> [(Point r maxCol, East) | r <- [0 .. maxRow]]
+  South -> [(Point maxRow c, South) | c <- [0 .. maxCol]]
+  West -> [(Point r 0, West) | r <- [0 .. maxRow]]
+  _ -> error "Only works for primary directions"
 
-makeMundaneRoomGraph :: Rooms -> RecursiveGrid -> RoomGraph
-makeMundaneRoomGraph rooms g = makeRoomGraph rooms g (connections . mundaneMap)
+data RoomGraph = RoomGraph {roomBounds :: Point, roomGraph :: Graph DoorNode} deriving (Show, Eq)
 
-makeRoomGraph :: Rooms -> RecursiveGrid -> (Room -> [RoomGraphEdge]) -> RoomGraph
-makeRoomGraph rooms g f = fromList $ concat [buildNodes p k | (p, k) <- walk g]
+type ConnTable = Map RoomKey [RoomGraphEdge]
+
+roomGraphFrom :: ConnTable -> RecursiveGrid -> RoomGraph
+roomGraphFrom connMap g = RoomGraph {roomBounds = mp, roomGraph = graph}
   where
-    connMap = roomMap f rooms
+    mp = maxPoint g
+    graph = fromList $ concat [buildNodes p k | (p, k) <- walk g]
     buildNodes p key = [((p, d), edgesFrom d) | d <- primaryDirections]
       where
         conns = connMap Map.! key
@@ -116,45 +111,26 @@ shortestCrossing :: RoomGraph -> Integer
 shortestCrossing graph = fromMaybe (error "No crossing found!") $ shortestPathBetweenSides West East graph
 
 shortestPathBetweenSides :: Direction -> Direction -> RoomGraph -> Maybe Integer
-shortestPathBetweenSides startSide endSide graph = Graph.shortestPath (onEndSide endSide) startNodes graph
+shortestPathBetweenSides startSide endSide graph = Graph.shortestPath onEndSide startNodes (roomGraph graph)
   where
-    (Point maxRow maxCol, _) = maxNode graph
-    onEndSide North (Point 0 _, North) = True
-    onEndSide North _ = False
-    onEndSide East (Point _ c, East) = c == maxCol
-    onEndSide East _ = False
-    onEndSide South (Point c _, South) = c == maxRow
-    onEndSide South _ = False
-    onEndSide West (Point _ 0, West) = True
-    onEndSide West _ = False
-    onEndSide _ _ = error "Only works for primary directions"
-    startNodes = case startSide of
-      North -> [(Point 0 c, North) | c <- [0 .. maxCol]]
-      East -> [(Point r maxCol, East) | r <- [0 .. maxRow]]
-      South -> [(Point maxRow c, South) | c <- [0 .. maxCol]]
-      West -> [(Point r 0, West) | r <- [0 .. maxRow]]
-      _ -> error "Only works for primary directions"
+    endSideSet = Set.fromList $ sideDoors (roomBounds graph) endSide
+    onEndSide node = node `Set.member` endSideSet
+    startNodes = sideDoors (roomBounds graph) startSide
 
 -- Assumes sides are odd length so have a defined midpoint. If sides are even will take the point left of the midpoint.
 shortestPathBetweenMidpointsOfSides :: Direction -> Direction -> RoomGraph -> Maybe Integer
-shortestPathBetweenMidpointsOfSides startSide endSide graph = Graph.shortestPath (== midpoint endSide) [midpoint startSide] graph
+shortestPathBetweenMidpointsOfSides startSide endSide graph = Graph.shortestPath (== midpoint endSide) [midpoint startSide] (roomGraph graph)
   where
-    (Point maxRow maxCol, _) = maxNode graph
-    midpoint North = (Point 0 (maxCol `div` 2), North)
-    midpoint East = (Point (maxRow `div` 2) maxCol, East)
-    midpoint South = (Point maxRow (maxCol `div` 2), South)
-    midpoint West = (Point (maxRow `div` 2) 0, West)
-    midpoint _ = error "Only works for primary directions"
+    midpoint d =
+      let ds = sideDoors (roomBounds graph) d
+       in ds !! (length ds `div` 2)
 
-recurseExpand :: Integer -> Rooms -> RoomKey -> RoomGraph
-recurseExpand n rooms key = recurseInner n Map.! key
+recurseExpand :: Int -> Rooms -> RoomKey -> RoomGraph
+recurseExpand n rooms@(Rooms rs) key = roomGraphFrom (levels !! n) (recursiveMap (rs Map.! key))
   where
-    recurseInner n'
-      | n' < 0 = error "Cannot expand negative times"
-      | n' == 0 = roomMap (makeMundaneRoomGraph rooms . recursiveMap) rooms
-      | otherwise = roomMap (\room -> makeRoomGraph rooms (recursiveMap room) graphConnections) rooms
+    conns0 = roomMap (summarise shortestPathFrom . mundaneMap) rooms
+    nextLevel conns = roomMap (summarise shortestPathBetweenMidpointsOfSides . roomGraphFrom conns . recursiveMap) rooms
+    levels = iterate nextLevel conns0
+    summarise pathMap g = mapMaybe connection primaryDirectionPairs
       where
-        graphMap = recurseInner (n' - 1)
-        connMap = Map.map (\gr -> mapMaybe (connection gr) primaryDirectionPairs) graphMap
-        graphConnections room = connMap Map.! roomKey room
-        connection graph (d1, d2) = (,) (d1, d2) <$> shortestPathBetweenMidpointsOfSides d1 d2 graph
+        connection (d1, d2) = (,) (d1, d2) <$> pathMap d1 d2 g

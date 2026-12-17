@@ -32,6 +32,7 @@ module Helpers.Grid
     move,
     moveN,
     walkFrom,
+    edgePoints,
     shortestPath,
     distancesFrom,
   )
@@ -48,6 +49,7 @@ import Data.Array
     (!),
     (//),
   )
+import Data.List (tails)
 import Data.Map (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (fromMaybe, mapMaybe)
@@ -90,7 +92,7 @@ primaryDirections :: [Direction]
 primaryDirections = [North, East, South, West]
 
 primaryDirectionPairs :: [(Direction, Direction)]
-primaryDirectionPairs = [(North, East), (North, South), (North, West), (East, South), (East, West), (South, West)]
+primaryDirectionPairs = [(a, b) | (a : bs) <- tails primaryDirections, b <- bs]
 
 toPoint :: Direction -> Point
 toPoint North = Point (-1) 0
@@ -166,6 +168,17 @@ moveN grid d n p
 walkFrom :: Grid a -> Direction -> Point -> [(Point, a)]
 walkFrom grid d p =
   [(q, grid <!> q) | q <- takeWhile (inside grid) (drop 1 (iterate (plusD d) p))]
+
+edgePoints :: Direction -> Grid a -> [Point]
+edgePoints d g =
+  case d of
+    North -> range (Point 0 0, Point 0 maxCol)
+    East -> range (Point 0 maxCol, Point maxRow maxCol)
+    South -> range (Point maxRow 0, Point maxRow maxCol)
+    West -> range (Point 0 0, Point maxRow 0)
+    _ -> error "Can only get edges for primary direction"
+  where
+    Point maxRow maxCol = maxPoint g
 
 fromMap :: (Cell a) => (Point -> a) -> Int -> Int -> Grid a
 fromMap f rows cols = fromMapBnds f (Point 0 0, Point (rows - 1) (cols - 1))
