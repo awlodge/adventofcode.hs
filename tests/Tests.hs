@@ -32,5 +32,13 @@ allTests =
       Y2026.TestDay12.tests
     ]
 
+inputTests :: IO TestTree
+inputTests =
+  testGroup "Y2026 (input)"
+    <$> sequence
+      [Y2026.TestDay12.inputTests]
+
 main :: IO ()
-main = defaultMain allTests
+main = do
+  allInputTests <- inputTests
+  defaultMain $ testGroup "All" [allTests, allInputTests]

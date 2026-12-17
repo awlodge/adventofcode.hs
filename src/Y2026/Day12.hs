@@ -2,12 +2,17 @@ module Y2026.Day12
   ( runner,
     RoomGraph,
     RoomKey (RoomKey),
+    Room (roomKey),
     Rooms,
     recurseExpand,
+    recurseExpandFromLevels,
+    roomMap,
+    roomList,
     roomKeys,
     shortestCrossing,
     shortestPathBetweenMidpointsOfSides,
     shortestPathBetweenSides,
+    levels,
   )
 where
 
@@ -79,6 +84,9 @@ roomKeys (Rooms rooms) = Map.keys rooms
 roomMap :: (Room -> a) -> Rooms -> Map RoomKey a
 roomMap f (Rooms rooms) = Map.map f rooms
 
+roomList :: Rooms -> [Room]
+roomList (Rooms rooms) = Map.elems rooms
+
 type DoorNode = (Point, Direction)
 
 sideDoors :: Point -> Direction -> [DoorNode]
@@ -125,12 +133,17 @@ shortestPathBetweenMidpointsOfSides startSide endSide graph = Graph.shortestPath
       let ds = sideDoors (roomBounds graph) d
        in ds !! (length ds `div` 2)
 
-recurseExpand :: Int -> Rooms -> RoomKey -> RoomGraph
-recurseExpand n rooms@(Rooms rs) key = roomGraphFrom (levels !! n) (recursiveMap (rs Map.! key))
+levels :: Rooms -> [ConnTable]
+levels rooms = iterate nextLevel base
   where
     base = roomMap (summarise shortestPathFrom . mundaneMap) rooms
     nextLevel conns = roomMap (summarise shortestPathBetweenMidpointsOfSides . roomGraphFrom conns . recursiveMap) rooms
-    levels = iterate nextLevel base
     summarise pathMap g = mapMaybe connection primaryDirectionPairs
       where
         connection (d1, d2) = (,) (d1, d2) <$> pathMap d1 d2 g
+
+recurseExpand :: Int -> Rooms -> RoomKey -> RoomGraph
+recurseExpand n rooms@(Rooms rs) key = recurseExpandFromLevels n (levels rooms) (rs Map.! key)
+
+recurseExpandFromLevels :: Int -> [ConnTable] -> Room -> RoomGraph
+recurseExpandFromLevels n levelMap room = roomGraphFrom (levelMap !! n) (recursiveMap room)

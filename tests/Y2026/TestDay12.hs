@@ -1,4 +1,4 @@
-module Y2026.TestDay12 (tests) where
+module Y2026.TestDay12 (tests, inputTests) where
 
 import Helpers.Grid (primaryDirectionPairs)
 import Helpers.Parse (parse)
@@ -8,13 +8,16 @@ import Y2026.Day12
   ( RoomGraph,
     RoomKey (RoomKey),
     Rooms,
+    levels,
     recurseExpand,
-    roomKeys,
+    recurseExpandFromLevels,
+    roomKey,
+    roomList,
     shortestCrossing,
     shortestPathBetweenMidpointsOfSides,
     shortestPathBetweenSides,
   )
-import Y2026.TestRunner (Part (Part1), dayTestGroup, int)
+import Y2026.TestRunner (Part (Part1), dayTestGroup, int, readInput)
 
 tests :: TestTree
 tests =
@@ -26,10 +29,13 @@ tests =
         [ testCase ("recurse (" ++ show n ++ ") Room T") (testShortestCrossing (recurseExpand n testRooms (RoomKey 'T')) expected)
         | (n, expected) <- zip [0 .. 8] [40, 222, 1168, 6006, 30520, 154062, 774688, 3886566, 19472200]
         ],
-      testGroup
-        "Compare Shortest Crossings"
-        [testGroup ("recurse (" ++ show n ++ ")") [testGroup (show k) (compareShortestCrossings (recurseExpand n testRooms k)) | k <- roomKeys testRooms] | n <- [1 .. 8]]
+      compareAllShortestCrossings "Compare Shortest Crossings" testRooms
     ]
+
+inputTests :: IO TestTree
+inputTests = maybe (testGroup name []) (compareAllShortestCrossings name . parse) <$> readInput 12
+  where
+    name = "Compare Shortest Crossings (real input)"
 
 testShortestCrossing :: RoomGraph -> Integer -> Assertion
 testShortestCrossing graph expected = shortestCrossing graph @?= expected
@@ -38,6 +44,17 @@ compareShortestCrossings :: RoomGraph -> [TestTree]
 compareShortestCrossings graph = [testCase (show s ++ " -> " ++ show e) (comp s e) | (s, e) <- primaryDirectionPairs]
   where
     comp startSide endSide = shortestPathBetweenSides startSide endSide graph @?= shortestPathBetweenMidpointsOfSides startSide endSide graph
+
+compareAllShortestCrossings :: String -> Rooms -> TestTree
+compareAllShortestCrossings name rooms =
+  let ls = levels rooms
+   in testGroup
+        name
+        [ testGroup
+            ("recurse (" ++ show n ++ ")")
+            [testGroup (show (roomKey room)) (compareShortestCrossings (recurseExpandFromLevels n ls room)) | room <- roomList rooms]
+        | n <- [1 .. 8]
+        ]
 
 testRooms :: Rooms
 testRooms = parse testInput

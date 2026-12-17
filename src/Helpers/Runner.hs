@@ -16,6 +16,7 @@ module Helpers.Runner
     mkDays,
     run,
     readInput,
+    inputFilePath,
   )
 where
 
