@@ -128,9 +128,9 @@ shortestPathBetweenMidpointsOfSides startSide endSide graph = Graph.shortestPath
 recurseExpand :: Int -> Rooms -> RoomKey -> RoomGraph
 recurseExpand n rooms@(Rooms rs) key = roomGraphFrom (levels !! n) (recursiveMap (rs Map.! key))
   where
-    conns0 = roomMap (summarise shortestPathFrom . mundaneMap) rooms
+    base = roomMap (summarise shortestPathFrom . mundaneMap) rooms
     nextLevel conns = roomMap (summarise shortestPathBetweenMidpointsOfSides . roomGraphFrom conns . recursiveMap) rooms
-    levels = iterate nextLevel conns0
+    levels = iterate nextLevel base
     summarise pathMap g = mapMaybe connection primaryDirectionPairs
       where
         connection (d1, d2) = (,) (d1, d2) <$> pathMap d1 d2 g
