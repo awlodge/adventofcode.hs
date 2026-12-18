@@ -12,7 +12,7 @@ module Helpers.Runner
     mkRunner,
     Part (..),
     partFromInt,
-    Day,
+    Day (Day),
     mkDays,
     run,
     readInput,

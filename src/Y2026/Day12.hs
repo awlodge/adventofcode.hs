@@ -1,3 +1,5 @@
+{-# LANGUAGE TypeFamilies #-}
+
 module Y2026.Day12
   ( runner,
     RoomGraph,
@@ -26,13 +28,15 @@ import Helpers.Graph (Graph, fromList)
 import qualified Helpers.Graph as Graph
 import Helpers.Grid (Cell (charMap, fromChar, toChar), Direction (East, North, South, West), Grid, Point (Point), edgePoints, maxPoint, move, opposite, primaryDirectionPairs, primaryDirections, shortestPath, walk, (<!>))
 import Helpers.Parse (Parse (parser), sepBy, string)
-import Helpers.Runner (DayRunner, Run (rPart1), mkRunner)
+import Helpers.Runner (DayRunner, Run (Answer2, rPart1, rPart2), mkRunner)
 
 runner :: DayRunner
 runner = mkRunner @Rooms
 
 instance Run Rooms where
   rPart1 rooms = shortestCrossing (recurseExpand 8 rooms (RoomKey 'T'))
+  type Answer2 Rooms = String
+  rPart2 _ = "🎉 Advent of Code 2026 complete! 🎉"
 
 newtype RoomKey = RoomKey Char deriving (Show, Eq, Ord)
 
