@@ -1,6 +1,3 @@
-{-# LANGUAGE LambdaCase #-}
-{-# LANGUAGE TupleSections #-}
-
 module Helpers.Parse
   ( Parse (..),
     parse,
@@ -17,7 +14,7 @@ module Helpers.Parse
 where
 
 import Control.Applicative (Alternative (empty, some, (<|>)), many)
-import qualified Data.Bifunctor
+import Data.Bifunctor qualified
 import Data.Char (isDigit, isSpace)
 import Data.Maybe (fromMaybe)
 

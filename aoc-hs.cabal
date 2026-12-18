@@ -37,8 +37,7 @@ library
         Y2026.Day07
         Y2026.Day08
 
-    default-language:   Haskell2010
-    default-extensions: TypeApplications
+    default-language:   GHC2024
     ghc-options:        -Wall
     build-depends:
         containers ^>=0.8,
@@ -48,7 +47,7 @@ library
 executable aoc-hs
     main-is:          Main.hs
     hs-source-dirs:   app
-    default-language: Haskell2010
+    default-language: GHC2024
     ghc-options:      -Wall
     build-depends:
         base ^>=4.21,
@@ -73,7 +72,7 @@ test-suite tests
         Y2026.TestDay11
         Y2026.TestDay12
 
-    default-language:   Haskell2010
+    default-language:   GHC2024
     default-extensions: MultilineStrings
     ghc-options:        -Wall
     build-depends:

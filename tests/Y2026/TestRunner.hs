@@ -1,5 +1,3 @@
-{-# LANGUAGE ExistentialQuantification #-}
-
 module Y2026.TestRunner (Part (..), TestTree, DayTestCase (..), dayTestGroup, int, abbreviate, readInput) where
 
 import Helpers.Display (Display, display)

@@ -1,5 +1,3 @@
-{-# LANGUAGE DeriveTraversable #-}
-
 module Helpers.Grid
   ( Point (..),
     (<+>),
@@ -51,9 +49,9 @@ import Data.Array
   )
 import Data.List (tails)
 import Data.Map (Map)
-import qualified Data.Map.Strict as Map
+import Data.Map.Strict qualified as Map
 import Data.Maybe (fromMaybe, mapMaybe)
-import qualified Data.Set as Set
+import Data.Set qualified as Set
 import Data.Tuple (swap)
 import Helpers.Display (Display (display))
 import Helpers.Parse (Parse (parser), char, satisfy, sepBy)
