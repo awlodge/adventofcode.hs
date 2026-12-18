@@ -1,4 +1,4 @@
-module Helpers.Display where
+module Helpers.Display (Display (display), printd) where
 
 class Display b where
   display :: b -> String

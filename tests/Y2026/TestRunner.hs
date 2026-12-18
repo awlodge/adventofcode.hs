@@ -1,4 +1,4 @@
-module Y2026.TestRunner (Part (..), TestTree, DayTestCase (..), dayTestGroup, int, abbreviate, readInput) where
+module Y2026.TestRunner (Part (..), TestTree, DayTestCase (..), dayTestGroup, int, abbreviate, tryReadInput) where
 
 import Helpers.Display (Display, display)
 import Helpers.Runner (Day, Part (..), inputFilePath, run)
@@ -29,8 +29,8 @@ testRunner :: Day -> DayTestCase -> TestTree
 testRunner day (DayTestCase part input expected) =
   testCase (testLabel part input) $ run day part input @?= display expected
 
-readInput :: Int -> IO (Maybe String)
-readInput n = do
+tryReadInput :: Int -> IO (Maybe String)
+tryReadInput n = do
   let path = inputFilePath (Y2026.baseDir "input") (dayFromInt n)
   exists <- doesFileExist path
   if exists then Just <$> readFile path else pure Nothing

@@ -17,7 +17,7 @@ import Y2026.Day12
     shortestPathBetweenMidpointsOfSides,
     shortestPathBetweenSides,
   )
-import Y2026.TestRunner (Part (Part1), dayTestGroup, int, readInput)
+import Y2026.TestRunner (Part (Part1), dayTestGroup, int, tryReadInput)
 
 tests :: TestTree
 tests =
@@ -33,7 +33,7 @@ tests =
     ]
 
 inputTests :: IO TestTree
-inputTests = maybe (testGroup name []) (compareAllShortestCrossings name . parse) <$> readInput 12
+inputTests = maybe (testGroup name []) (compareAllShortestCrossings name . parse) <$> tryReadInput 12
   where
     name = "Compare Shortest Crossings (real input)"
 

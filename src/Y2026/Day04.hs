@@ -1,8 +1,7 @@
 module Y2026.Day04 (runner) where
 
 import Control.Monad (foldM)
-import qualified Data.IntMap as IntMap
-import Data.List (find)
+import Data.IntMap qualified as IntMap
 import Data.Maybe (isJust)
 import Helpers.Parse (Parse (tryParse))
 import Helpers.Runner (DayRunner, Run (rPart1, rPart2), mkRunner)
@@ -50,9 +49,7 @@ hasProgramOfLength n bs = isJust (foldM step IntMap.empty (zip (cycle [0 .. n - 
     step seen (_, Unknown) = Just seen
 
 shortestProgram :: [BarcodeEntry] -> Int
-shortestProgram bs = case find (`hasProgramOfLength` bs) [1 ..] of
-  Just n -> n
-  Nothing -> error "unreachable: programsUsing is infinite"
+shortestProgram bs = until (`hasProgramOfLength` bs) (+ 1) 1
 
 sumShortestPrograms :: [Barcode] -> Int
 sumShortestPrograms bs = sum [shortestProgram b | (Barcode b) <- bs]

@@ -18,7 +18,7 @@ type TileGrid = Grid Tile
 newtype Forest = Forest TileGrid deriving (Show, Eq)
 
 instance Parse Forest where
-  tryParse s = Forest <$> tryParse s
+  parser = Forest <$> parser
 
 instance Run Forest where
   rPart1 (Forest g) = toInteger (countAlignedSquares g)

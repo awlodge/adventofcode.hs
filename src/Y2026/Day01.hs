@@ -1,6 +1,7 @@
 module Y2026.Day01 (runner) where
 
 import Data.List (sort, sortOn)
+import Data.Map.Strict qualified as Map
 import Data.Ord (Down (Down))
 import Helpers.Parse (Parse (tryParse))
 import Helpers.Runner (DayRunner, Run (..), mkRunner)
@@ -24,12 +25,8 @@ productTop3 (Inventory xs) = product (map snd (top 3 (counters xs)))
 productBottom3 :: Inventory -> Integer
 productBottom3 (Inventory xs) = product (map snd (bottom 3 (counters xs)))
 
-counters :: (Eq a) => [a] -> [(Int, a)]
-counters [] = []
-counters (x : xs) =
-  let count = length (filter (== x) (x : xs))
-      rest = filter (/= x) xs
-   in (count, x) : counters rest
+counters :: (Eq a, Ord a) => [a] -> [(Int, a)]
+counters xs = [(n, x) | (x, n) <- Map.toList (Map.fromListWith (+) [(x, 1) | x <- xs])]
 
 top :: (Ord a) => Int -> [a] -> [a]
 top n xs = take n (sortOn Down xs)

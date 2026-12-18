@@ -4,7 +4,7 @@ import Data.Foldable (asum)
 import Data.List (sortOn)
 import Data.Maybe (fromMaybe)
 import Data.Set (Set)
-import qualified Data.Set as Set
+import Data.Set qualified as Set
 import Helpers.Grid (Cell (charMap), Direction (East, North, South, West), Grid, Point (Point), at, mapGrid, move, opposite, plusD, primaryDirections, update, walk, (<!>))
 import Helpers.Parse (Parse (parser))
 import Helpers.Runner (DayRunner, Run (rPart1, rPart2), mkRunner)
@@ -85,12 +85,12 @@ newtype Motherboard = Motherboard MotherboardGrid deriving (Show, Eq)
 instance Parse Motherboard where
   parser = Motherboard <$> parser
 
-resolveTrace :: MotherboardGrid -> Point -> Trace
-resolveTrace g p = case g <!> p of
+resolveTrace :: MotherboardGrid -> Point -> Trace -> Trace
+resolveTrace g p t = case t of
   Damaged -> case Set.toList (candidates g p) of
-    [t] -> t
+    [t'] -> t'
     _ -> Damaged
-  t -> t
+  _ -> t
 
 candidates :: MotherboardGrid -> Point -> Set Trace
 candidates g p = foldl' Set.intersection validTraces [validTracesFrom d (findNeighbor d) | d <- primaryDirections]

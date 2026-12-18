@@ -1,4 +1,4 @@
-module Helpers.Search where
+module Helpers.Search (firstTrue, fixPoint) where
 
 import Control.Monad (guard)
 

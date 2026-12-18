@@ -34,7 +34,7 @@ next Violet = Red
 next w = succ w
 
 waypointsFrom :: Waypoint -> [Waypoint]
-waypointsFrom w = w : waypointsFrom (next w)
+waypointsFrom = iterate next
 
 distance :: Waypoint -> Waypoint -> Int
 distance w1 w2 = 1 + length (takeWhile (/= w2) $ waypointsFrom (next w1))

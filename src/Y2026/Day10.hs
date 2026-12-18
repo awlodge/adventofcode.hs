@@ -1,8 +1,8 @@
 module Y2026.Day10 (runner, CrystalGrid, CrystalMaps (CrystalMaps), sumShortestPathsToShelter, shortestPathsToShelterMovingAllRobots) where
 
 import Data.Map (Map)
-import qualified Data.Map.Strict as Map
-import qualified Data.Set as Set
+import Data.Map.Strict qualified as Map
+import Data.Set qualified as Set
 import Helpers.Grid (Cell (charMap), Grid, Point, distancesFrom, findAll, move, primaryDirections, (<!>))
 import Helpers.Parse (Parse (parser), sepBy, string)
 import Helpers.Runner (DayRunner, Run (rPart1, rPart2), mkRunner)
@@ -39,7 +39,7 @@ robots :: CrystalGrid -> [Point]
 robots = findAll (== Robot)
 
 shelterDistances :: CrystalGrid -> Map Point Integer
-shelterDistances g = distancesFrom g canMoveTo (findAll (== Shelter) g)
+shelterDistances g = distancesFrom canMoveTo (findAll (== Shelter) g) g
 
 sumShortestPathsToShelter :: CrystalGrid -> Integer
 sumShortestPathsToShelter g = sum [shelterDistances g Map.! r | r <- robots g]

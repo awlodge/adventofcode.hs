@@ -21,11 +21,11 @@ where
 import Data.Char (isSpace)
 import Data.Foldable (find)
 import Data.Map (Map)
-import qualified Data.Map.Strict as Map
+import Data.Map.Strict qualified as Map
 import Data.Maybe (fromMaybe, mapMaybe)
-import qualified Data.Set as Set
+import Data.Set qualified as Set
 import Helpers.Graph (Graph, fromList)
-import qualified Helpers.Graph as Graph
+import Helpers.Graph qualified as Graph
 import Helpers.Grid (Cell (charMap, fromChar, toChar), Direction (East, North, South, West), Grid, Point (Point), edgePoints, maxPoint, move, opposite, primaryDirectionPairs, primaryDirections, shortestPath, walk, (<!>))
 import Helpers.Parse (Parse (parser), sepBy, string)
 import Helpers.Runner (DayRunner, Run (Answer2, rPart1, rPart2), mkRunner)
@@ -60,7 +60,7 @@ door :: Direction -> MundaneGrid -> Point
 door d g = fromMaybe (error ("No door on side " ++ show d)) (find (\p -> g <!> p == Space) (edgePoints d g))
 
 shortestPathFrom :: Direction -> Direction -> MundaneGrid -> Maybe Integer
-shortestPathFrom dStart dEnd g = shortestPath g canMoveTo (== door dEnd g) (door dStart g)
+shortestPathFrom dStart dEnd g = shortestPath canMoveTo (== door dEnd g) (door dStart g) g
 
 type RoomGraphEdge = ((Direction, Direction), Integer)
 

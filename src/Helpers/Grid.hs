@@ -178,16 +178,16 @@ edgePoints d g =
   where
     Point maxRow maxCol = maxPoint g
 
-fromMap :: (Cell a) => (Point -> a) -> Int -> Int -> Grid a
+fromMap :: (Point -> a) -> Int -> Int -> Grid a
 fromMap f rows cols = fromMapBnds f (Point 0 0, Point (rows - 1) (cols - 1))
 
-fromMapBnds :: (Cell a) => (Point -> a) -> (Point, Point) -> Grid a
+fromMapBnds :: (Point -> a) -> (Point, Point) -> Grid a
 fromMapBnds f bnds = Grid (listArray bnds (map f (range bnds)))
 
-mapGrid :: (Cell a) => (Point -> a) -> Grid a -> Grid a
-mapGrid f (Grid arr) = fromMapBnds f (bounds arr)
+mapGrid :: (Point -> a -> a) -> Grid a -> Grid a
+mapGrid f (Grid arr) = fromMapBnds (\p -> f p (arr ! p)) (bounds arr)
 
-fromPointList :: (Cell a) => a -> a -> [Point] -> Grid a
+fromPointList :: a -> a -> [Point] -> Grid a
 fromPointList inCell outCell ps = fromMap (\p -> if tr p `elem` ps then inCell else outCell) rows cols
   where
     minRow = minimum [r | (Point r _) <- ps]
@@ -197,7 +197,7 @@ fromPointList inCell outCell ps = fromMap (\p -> if tr p `elem` ps then inCell e
     cols = maximum [c | (Point _ c) <- ps] - minCol + 1
 
 -- Assumes grid starts from (0,0) and every inner grid has the same size
-expandGrid :: (Cell a) => (a -> Grid a) -> Grid a -> Grid a
+expandGrid :: (a -> Grid a) -> Grid a -> Grid a
 expandGrid f g = fromMap newMap rows cols
   where
     Point innerRows innerCols = maxPoint (f (g <!> Point 0 0))
@@ -218,8 +218,8 @@ neighboursWhere canMoveTo g p = filter canReach (mapMaybe (\d -> move g d p) pri
   where
     canReach q = maybe False canMoveTo (at g q)
 
-shortestPath :: Grid a -> (a -> Bool) -> (Point -> Bool) -> Point -> Maybe Integer
-shortestPath g canMoveTo found start = getLength (until done inner (0, Set.empty, Set.singleton start))
+shortestPath :: (a -> Bool) -> (Point -> Bool) -> Point -> Grid a -> Maybe Integer
+shortestPath canMoveTo found start g = getLength (until done inner (0, Set.empty, Set.singleton start))
   where
     inner (stepCount, seen, frontier) =
       let seen' = seen `Set.union` frontier
@@ -233,8 +233,8 @@ shortestPath g canMoveTo found start = getLength (until done inner (0, Set.empty
         then Nothing
         else Just stepCount
 
-distancesFrom :: Grid a -> (a -> Bool) -> [Point] -> Map Point Integer
-distancesFrom g canMoveTo startPoints = getMap (until done inner (0, Map.empty, Set.fromList startPoints))
+distancesFrom :: (a -> Bool) -> [Point] -> Grid a -> Map Point Integer
+distancesFrom canMoveTo startPoints g = getMap (until done inner (0, Map.empty, Set.fromList startPoints))
   where
     inner (stepCount, mappedPoints, frontier) =
       let mappedPoints' = Map.fromList [(x, stepCount) | x <- Set.toList frontier] `Map.union` mappedPoints
